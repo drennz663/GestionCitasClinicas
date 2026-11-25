@@ -1,8 +1,8 @@
-package app;
+package modelo;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 public class Paciente extends Persona {
 
@@ -104,6 +104,7 @@ public class Paciente extends Persona {
         return null;
     }
     
+    /*
     public static void buscarPacientePorDNI(List<Paciente> pacientes, Scanner sc) {
         while (true) {
             System.out.print("\nIngrese DNI (0 para volver): ");
@@ -124,6 +125,19 @@ public class Paciente extends Persona {
             else
                 System.out.println("Paciente no encontrado");
         }
+    }
+    */
+    
+    public static List<Paciente> buscarPacientes(List<Paciente> pacientes, String texto) {
+        List<Paciente> encontrados = new ArrayList<>();
+        texto = texto.trim().toLowerCase();
+
+        for (Paciente p : pacientes) {
+            if (p.getDni().contains(texto) || p.getNombreCompleto().toLowerCase().contains(texto)) {
+                encontrados.add(p);
+            }
+        }
+        return encontrados;
     }
 
 }

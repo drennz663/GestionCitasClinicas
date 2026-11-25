@@ -1,4 +1,4 @@
-package app;
+package modelo;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
+
+import app.Principal2;
 
 public class Horario {
 
@@ -253,7 +255,7 @@ public class Horario {
                     System.out.println((i + 1) + ". " + h.getNombreDia() + " | " + h.getHoraInicio() + " - " + h.getHoraFin());
                 }
 
-                int opcion = Principal.leerEntero("Seleccione horario (0 para volver): ");
+                int opcion = Principal2.leerEntero("Seleccione horario (0 para volver): ");
 
                 if (opcion == 0)
                     break;
@@ -284,7 +286,7 @@ public class Horario {
                 int dia;
 
                 while (true) {
-                    dia = Principal.leerEntero("Nuevo dia (1=Lunes, 7=Domingo): ");
+                    dia = Principal2.leerEntero("Nuevo dia (1=Lunes, 7=Domingo): ");
 
                     if (dia >= 1 && dia <= 7)
                         break;
@@ -316,6 +318,19 @@ public class Horario {
 
                 System.out.println("\nHorario modificado correctamente");
                 System.out.println("Nuevo horario: " + horario.getNombreDia() + " | " + horario.getHoraInicio() + " - " + horario.getHoraFin());
+            }
+        }
+    }
+    static Scanner sc = new Scanner(System.in);
+    // VALIDAR ENTRADA NUMERICA
+    public static int leerEntero(String mensaje) {
+        while (true) {
+            System.out.print(mensaje);
+
+            try {
+                return Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Ingrese un numero valido");
             }
         }
     }

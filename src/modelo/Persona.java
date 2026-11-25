@@ -1,9 +1,10 @@
 
-package app;
+package modelo;
 
 import java.time.LocalDate;
+import interfaces.Consultable;
 
-public abstract class Persona {
+public abstract class Persona implements Consultable{
 
     private String dni;
     private String nombres;
@@ -98,6 +99,7 @@ public abstract class Persona {
         return nombres + " " + apellidoPaterno + " " + apellidoMaterno;
     }
 
+    @Override
     public void mostrarInformacion() {
         System.out.println("DNI: " + getDni());
         System.out.println("Nombre Completo: " + getNombreCompleto());
