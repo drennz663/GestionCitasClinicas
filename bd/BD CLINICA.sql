@@ -368,3 +368,34 @@ BEGIN
     ORDER BY NombreSeguro;
 END;
 GO
+
+CREATE OR ALTER PROCEDURE USP_ListarMedicos
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        m.IdMedico,
+        m.DNI,
+        m.Nombres,
+        m.ApellidoPaterno,
+        m.ApellidoMaterno,
+        m.FechaNacimiento,
+        m.Sexo,
+        m.CMP,
+        m.Activo,
+
+        e.IdEspecialidad,
+        e.Descripcion AS DescripcionEspecialidad
+
+    FROM MEDICO m
+
+    LEFT JOIN MEDICO_ESPECIALIDAD me
+        ON m.IdMedico = me.IdMedico
+
+    LEFT JOIN ESPECIALIDAD e
+        ON me.IdEspecialidad = e.IdEspecialidad
+
+    ORDER BY m.IdMedico;
+END;
+GO
