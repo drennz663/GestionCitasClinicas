@@ -1,22 +1,22 @@
-package app;
+package modelo;
 
-public class Especialidad {
+public class Medicamento {
 
-    private int idEspecialidad;
+    private int idMedicamento;
     private String descripcion;
 
-    public Especialidad(String descripcion) {
+    public Medicamento(String descripcion) {
         setDescripcion(descripcion);
     }
 
-    public int getIdEspecialidad() {
-        return idEspecialidad;
+    public int getIdMedicamento() {
+        return idMedicamento;
     }
 
-    public void setIdEspecialidad(int idEspecialidad) {
-        if (idEspecialidad <= 0)
-            throw new IllegalArgumentException("IdEspecialidad invalido");
-        this.idEspecialidad = idEspecialidad;
+    public void setIdMedicamento(int idMedicamento) {
+        if (idMedicamento <= 0)
+            throw new IllegalArgumentException("IdMedicamento invalido");
+        this.idMedicamento = idMedicamento;
     }
 
     public String getDescripcion() {

@@ -1,4 +1,4 @@
-package app;
+package modelo;
 
 public class Consultorio {
 
