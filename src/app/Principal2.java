@@ -185,7 +185,7 @@ public class Principal2 {
                 break;
          
                 case 2:
-                    Paciente.buscarPacientePorDNI(pacientes, sc);
+//                    Paciente.buscarPacientePorDNI(pacientes, sc);
                     break;
                 case 3:
                     // listarPacientes();
