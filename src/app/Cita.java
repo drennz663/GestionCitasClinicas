@@ -1,5 +1,10 @@
 package app;
 
+import modelo.Consultorio;
+import modelo.Medico;
+import modelo.Paciente;
+import modelo.Turno;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 

@@ -2,8 +2,10 @@
   <library name="mssql-jdbc-13.6.0.jre11">
     <CLASSES>
       <root url="jar://$PROJECT_DIR$/../../Eclipse/sqljdbc_13.6.0.0_enu/sqljdbc_13.6/enu/jars/mssql-jdbc-13.6.0.jre11.jar!/" />
+      <root url="file://$PROJECT_DIR$/lib" />
     </CLASSES>
     <JAVADOC />
     <SOURCES />
+    <jarDirectory url="file://$PROJECT_DIR$/lib" recursive="false" />
   </library>
 </component>

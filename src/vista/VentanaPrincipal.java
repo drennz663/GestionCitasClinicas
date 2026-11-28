@@ -52,7 +52,7 @@ public class VentanaPrincipal extends JFrame {
         pestanas.addTab("Citas", Iconos.cargar("calendar-check"), new PanelCitas());
         //pestanas.addTab("Consultorios", Iconos.cargar("building-2"), gestionConsultorios);
        //pestanas.addTab("Atenciones", Iconos.cargar("clipboard-plus"), crearPanel("Gestion de Atenciones"));
-        //pestanas.addTab("Historial", Iconos.cargar("file-heart"), crearPanel("Historial Clinico"));
+        pestanas.addTab("Historial", Iconos.cargar("file-heart"), new PanelHistorial());
         //pestanas.addTab("Recetas", Iconos.cargar("pill"), crearPanel("Gestion de Recetas"));
 
         add(pestanas, BorderLayout.CENTER);
