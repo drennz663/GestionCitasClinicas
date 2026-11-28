@@ -167,13 +167,13 @@ public class FormularioPaciente extends JDialog {
                 txtCorreo.getText().trim(), seguro
             );
 
-            /*if (paciente == null) {
+            if (paciente == null) {
                 PacienteDAO.registrar(datos);
             } else {
                 datos.setIdPaciente(paciente.getIdPaciente());
                 PacienteDAO.modificar(datos);
             }
-            */
+            
             guardado = true;
             Mensajes.exito(this, paciente == null ? "Paciente registrado correctamente" : "Paciente actualizado correctamente");
             dispose();

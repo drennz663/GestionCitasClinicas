@@ -9,9 +9,11 @@ import javax.swing.event.*;
 import javax.swing.table.DefaultTableModel;
 import dao.PacienteDAO;
 import modelo.Paciente;
+import modelo.Persona;
 import util.Iconos;
 import util.Tablas;
 import util.Mensajes;
+import util.Placeholder;
 
 public class PanelPacientes extends JPanel {
 
@@ -19,20 +21,7 @@ public class PanelPacientes extends JPanel {
     private DefaultTableModel modelo;
     private JTable tabla;
     private List<Paciente> pacientes = new ArrayList<>();
-
-    private JTextField txtBuscar = new JTextField(25) {
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            if (getText().isEmpty()) {
-                g.setColor(Color.GRAY);
-                g.setFont(getFont());
-                g.drawString("Buscar por DNI o nombres...", 8, getHeight() / 2 + 5);
-            }
-        }
-    };
+    private JTextField txtBuscar = new Placeholder(25, "Buscar por DNI o nombres...");
 
     public PanelPacientes() {
         setLayout(new BorderLayout(10, 15));
@@ -125,7 +114,7 @@ public class PanelPacientes extends JPanel {
     // MOSTRAR PACIENTES
     private void mostrarPacientes() {
         modelo.setRowCount(0);
-        for (Paciente p : Paciente.buscarPacientes(pacientes, txtBuscar.getText())) {
+        for (Paciente p : Persona.buscarPersonas(pacientes, txtBuscar.getText())) {
             modelo.addRow(new Object[]{
                 p.getIdPaciente(), 
                 p.getDni(), 

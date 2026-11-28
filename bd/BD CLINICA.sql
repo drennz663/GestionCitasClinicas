@@ -1,40 +1,51 @@
+
+
 USE master;
 GO
 
-
-CREATE DATABASE ClinicaDB;
+IF DB_ID('ClinicaDB') IS NULL
+BEGIN
+    CREATE DATABASE ClinicaDB;
+END
 GO
 
 
-
-USE ClinicaDB;
+USE ClinicaDB
 GO
 
 -- =============================================
 -- 1. SEGURO
 -- =============================================
 
-CREATE TABLE SEGURO (
+IF OBJECT_ID('dbo.SEGURO', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.SEGURO (
     IdSeguro INT IDENTITY(1,1) PRIMARY KEY,
     NombreSeguro VARCHAR(100) NOT NULL
 );
+END
 GO
 
 -- =============================================
 -- 2. ESPECIALIDAD
 -- =============================================
 
-CREATE TABLE ESPECIALIDAD (
+IF OBJECT_ID('dbo.ESPECIALIDAD', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.ESPECIALIDAD (
     IdEspecialidad INT IDENTITY(1,1) PRIMARY KEY,
     Descripcion VARCHAR(150) NOT NULL
 );
+END
 GO
 
 -- =============================================
 -- 3. PACIENTE
 -- =============================================
 
-CREATE TABLE PACIENTE (
+IF OBJECT_ID('dbo.PACIENTE', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.PACIENTE (
     IdPaciente INT IDENTITY(1,1) PRIMARY KEY,
     DNI VARCHAR(8) NOT NULL,
     Nombres VARCHAR(100) NOT NULL,
@@ -57,13 +68,16 @@ CREATE TABLE PACIENTE (
         FOREIGN KEY (IdSeguro)
         REFERENCES SEGURO(IdSeguro)
 );
+END
 GO
 
 -- =============================================
 -- 4. MEDICO
 -- =============================================
 
-CREATE TABLE MEDICO (
+IF OBJECT_ID('dbo.MEDICO', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.MEDICO (
     IdMedico INT IDENTITY(1,1) PRIMARY KEY,
     DNI VARCHAR(8) NOT NULL,
     Nombres VARCHAR(100) NOT NULL,
@@ -82,6 +96,7 @@ CREATE TABLE MEDICO (
     CONSTRAINT CK_Medico_Sexo
         CHECK (Sexo IN ('M', 'F'))
 );
+END
 GO
 
 -- =============================================
@@ -89,7 +104,9 @@ GO
 -- RELACION MUCHOS A MUCHOS
 -- =============================================
 
-CREATE TABLE MEDICO_ESPECIALIDAD (
+IF OBJECT_ID('dbo.MEDICO_ESPECIALIDAD', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.MEDICO_ESPECIALIDAD (
     IdMedico INT NOT NULL,
     IdEspecialidad INT NOT NULL,
 
@@ -104,28 +121,35 @@ CREATE TABLE MEDICO_ESPECIALIDAD (
         FOREIGN KEY (IdEspecialidad)
         REFERENCES ESPECIALIDAD(IdEspecialidad)
 );
+END
 GO
 
 -- =============================================
 -- 6. CONSULTORIO
 -- =============================================
 
-CREATE TABLE CONSULTORIO (
+IF OBJECT_ID('dbo.CONSULTORIO', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.CONSULTORIO (
     IdConsultorio INT IDENTITY(1,1) PRIMARY KEY,
     Nombre VARCHAR(100) NOT NULL,
     Distrito VARCHAR(100) NOT NULL,
     Direccion VARCHAR(200) NOT NULL
 );
+END
 GO
 
 -- =============================================
 -- 7. MEDICAMENTO
 -- =============================================
 
-CREATE TABLE MEDICAMENTO (
+IF OBJECT_ID('dbo.MEDICAMENTO', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.MEDICAMENTO (
     IdMedicamento INT IDENTITY(1,1) PRIMARY KEY,
     Descripcion VARCHAR(200) NOT NULL
 );
+END
 GO
 
 -- =============================================
@@ -134,7 +158,9 @@ GO
 -- 1 = LUNES, 7 = DOMINGO
 -- =============================================
 
-CREATE TABLE HORARIO (
+IF OBJECT_ID('dbo.HORARIO', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.HORARIO (
     IdHorario INT IDENTITY(1,1) PRIMARY KEY,
     IdMedico INT NOT NULL,
     IdConsultorio INT NOT NULL,
@@ -156,6 +182,7 @@ CREATE TABLE HORARIO (
     CONSTRAINT CK_Horario_Horas
         CHECK (HoraInicio < HoraFin)
 );
+END
 GO
 
 -- =============================================
@@ -163,7 +190,9 @@ GO
 -- TURNOS POR FECHA Y HORA
 -- =============================================
 
-CREATE TABLE TURNO (
+IF OBJECT_ID('dbo.TURNO', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.TURNO (
     IdTurno INT IDENTITY(1,1) PRIMARY KEY,
     IdHorario INT NOT NULL,
     Fecha DATE NOT NULL,
@@ -191,6 +220,7 @@ CREATE TABLE TURNO (
     CONSTRAINT UQ_Turno_HorarioFechaHora
         UNIQUE (IdHorario, Fecha, HoraInicio)
 );
+END
 GO
 
 -- =============================================
@@ -198,7 +228,9 @@ GO
 -- RELACION CON PACIENTE Y TURNO
 -- =============================================
 
-CREATE TABLE CITA (
+IF OBJECT_ID('dbo.CITA', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.CITA (
     IdCita INT IDENTITY(1,1) PRIMARY KEY,
     IdPaciente INT NOT NULL,
     IdTurno INT NOT NULL,
@@ -224,12 +256,16 @@ CREATE TABLE CITA (
             )
         )
 );
+END
 GO
 
 -- Evitar dos citas activas para el mismo turno
-CREATE UNIQUE INDEX UX_Cita_TurnoActivo
-ON CITA(IdTurno)
-WHERE Estado IN ('PROGRAMADA', 'CONFIRMADA');
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_Cita_TurnoActivo')
+BEGIN
+    CREATE UNIQUE INDEX UX_Cita_TurnoActivo
+    ON dbo.CITA(IdTurno)
+    WHERE Estado IN ('PROGRAMADA', 'CONFIRMADA');
+END
 GO
 
 -- =============================================
@@ -237,7 +273,9 @@ GO
 -- SOLO SE RELACIONA DIRECTAMENTE CON CITA
 -- =============================================
 
-CREATE TABLE ATENCION (
+IF OBJECT_ID('dbo.ATENCION', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.ATENCION (
     IdAtencion INT IDENTITY(1,1) PRIMARY KEY,
     IdCita INT NOT NULL,
     FechaAtencion DATE NOT NULL,
@@ -251,6 +289,7 @@ CREATE TABLE ATENCION (
     CONSTRAINT UQ_Atencion_Cita
         UNIQUE (IdCita)
 );
+END
 GO
 
 -- =============================================
@@ -258,7 +297,9 @@ GO
 -- UN HISTORIAL POR PACIENTE
 -- =============================================
 
-CREATE TABLE HISTORIAL_CLINICO (
+IF OBJECT_ID('dbo.HISTORIAL_CLINICO', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.HISTORIAL_CLINICO (
     IdHistorial INT IDENTITY(1,1) PRIMARY KEY,
     IdPaciente INT NOT NULL,
     FechaCreacion DATETIME NOT NULL
@@ -273,22 +314,28 @@ CREATE TABLE HISTORIAL_CLINICO (
     CONSTRAINT UQ_Historial_Paciente
         UNIQUE (IdPaciente)
 );
+END
 GO
 
 -- =============================================
 -- 13. DIAGNOSTICO
 -- =============================================
 
-CREATE TABLE DIAGNOSTICO (
+IF OBJECT_ID('dbo.DIAGNOSTICO', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.DIAGNOSTICO (
     IdDiagnostico INT IDENTITY(1,1) PRIMARY KEY,
     Descripcion VARCHAR(250) NOT NULL,
     TipoDiagnostico VARCHAR(50) NOT NULL
 );
+END
 GO
 
 
 
-CREATE TABLE ATENCION_DIAGNOSTICO (
+IF OBJECT_ID('dbo.ATENCION_DIAGNOSTICO', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.ATENCION_DIAGNOSTICO (
     IdAtencion INT NOT NULL,
     IdDiagnostico INT NOT NULL,
 
@@ -303,13 +350,16 @@ CREATE TABLE ATENCION_DIAGNOSTICO (
         FOREIGN KEY (IdDiagnostico)
         REFERENCES DIAGNOSTICO(IdDiagnostico)
 );
+END
 GO
 
 -- =============================================
 -- 15. RECETA
 -- =============================================
 
-CREATE TABLE RECETA (
+IF OBJECT_ID('dbo.RECETA', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.RECETA (
     IdReceta INT IDENTITY(1,1) PRIMARY KEY,
     IdAtencion INT NOT NULL,
     FechaReceta DATE NOT NULL,
@@ -318,6 +368,7 @@ CREATE TABLE RECETA (
         FOREIGN KEY (IdAtencion)
         REFERENCES ATENCION(IdAtencion)
 );
+END
 GO
 
 -- =============================================
@@ -325,7 +376,9 @@ GO
 -- RELACION ENTRE RECETA Y MEDICAMENTO
 -- =============================================
 
-CREATE TABLE DETALLE_RECETA (
+IF OBJECT_ID('dbo.DETALLE_RECETA', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.DETALLE_RECETA (
     IdDetalleReceta INT IDENTITY(1,1) PRIMARY KEY,
     IdReceta INT NOT NULL,
     IdMedicamento INT NOT NULL,
@@ -344,6 +397,7 @@ CREATE TABLE DETALLE_RECETA (
     CONSTRAINT CK_DR_Duracion
         CHECK (Duracion > 0)
 );
+END
 GO
 
 
@@ -359,15 +413,68 @@ BEGIN
 END;
 GO
 
+
+CREATE OR ALTER PROC USP_RegistrarPaciente
+    @DNI VARCHAR(8),
+    @Nombres VARCHAR(100),
+    @ApellidoPaterno VARCHAR(100),
+    @ApellidoMaterno VARCHAR(100),
+    @FechaNacimiento DATE,
+    @Sexo VARCHAR(1),
+    @Direccion VARCHAR(255),
+    @Telefono VARCHAR(20),
+    @Correo VARCHAR(150),
+    @IdSeguro INT
+AS
+BEGIN
+    INSERT INTO PACIENTE (DNI, Nombres, ApellidoPaterno, ApellidoMaterno, FechaNacimiento, Sexo, Direccion, Telefono, Correo, IdSeguro)
+    VALUES (@DNI, @Nombres, @ApellidoPaterno, @ApellidoMaterno, @FechaNacimiento, @Sexo, @Direccion, @Telefono, @Correo, @IdSeguro);
+END
+GO
+
+CREATE OR ALTER PROC USP_ModificarPaciente
+    @IdPaciente INT,
+    @Nombres VARCHAR(100),
+    @ApellidoPaterno VARCHAR(100),
+    @ApellidoMaterno VARCHAR(100),
+    @FechaNacimiento DATE,
+    @Sexo VARCHAR(1),
+    @Direccion VARCHAR(255),
+    @Telefono VARCHAR(20),
+    @Correo VARCHAR(150),
+    @IdSeguro INT
+AS
+BEGIN
+    UPDATE PACIENTE
+    SET Nombres = @Nombres,
+        ApellidoPaterno = @ApellidoPaterno,
+        ApellidoMaterno = @ApellidoMaterno,
+        FechaNacimiento = @FechaNacimiento,
+        Sexo = @Sexo,
+        Direccion = @Direccion,
+        Telefono = @Telefono,
+        Correo = @Correo,
+        IdSeguro = @IdSeguro
+    WHERE IdPaciente = @IdPaciente
+END
+GO
+
+CREATE OR ALTER PROC USP_EliminarPaciente
+    @IdPaciente INT
+AS
+BEGIN
+    DELETE FROM PACIENTE
+    WHERE IdPaciente = @IdPaciente
+END
+GO
+
 CREATE OR ALTER PROCEDURE USP_ListarSeguros
 AS
 BEGIN
-    SET NOCOUNT ON;
-
     SELECT IdSeguro, NombreSeguro
     FROM SEGURO
-    ORDER BY NombreSeguro;
-END;
+    ORDER BY NombreSeguro
+END
 GO
 
 CREATE OR ALTER PROCEDURE USP_ListarMedicos
@@ -401,9 +508,202 @@ BEGIN
 END;
 GO
 
+CREATE OR ALTER PROC USP_ListarCitas
+AS
+BEGIN
+    SELECT
+        -- CITA
+        c.IdCita,
+        c.IdPaciente,
+        c.IdTurno,
+        c.Estado,
+        c.MotivoCancelacion,
+        -- PACIENTE
+        p.DNI AS DniPaciente,
+        p.Nombres AS NombresPaciente,
+        p.ApellidoPaterno AS PaternoPaciente,
+        p.ApellidoMaterno AS MaternoPaciente,
+        p.FechaNacimiento,
+        p.Sexo AS SexoPaciente,
+        p.Direccion AS DireccionPaciente,
+        p.Telefono,
+        p.Correo,
+        p.IdSeguro,
+        s.NombreSeguro,
+        -- MEDICO
+        m.IdMedico,
+        m.DNI AS DniMedico,
+        m.Nombres AS NombresMedico,
+        m.ApellidoPaterno AS PaternoMedico,
+        m.ApellidoMaterno AS MaternoMedico,
+        m.FechaNacimiento AS FechaNacimientoMedico,
+        m.Sexo AS SexoMedico,
+        m.CMP,
+        m.Activo,
+        -- CONSULTORIO
+        co.IdConsultorio,
+        co.Nombre AS NombreConsultorio,
+        co.Distrito,
+        co.Direccion AS DireccionConsultorio,
+        -- HORARIO
+        h.IdHorario,
+        h.DiaSemana,
+        h.HoraInicio AS InicioHorario,
+        h.HoraFin AS FinHorario,
+        -- TURNO
+        t.Fecha,
+        t.HoraInicio,
+        t.HoraFin,
+        t.Estado AS EstadoTurno
+    FROM CITA c
+    INNER JOIN PACIENTE p ON c.IdPaciente = p.IdPaciente
+    INNER JOIN SEGURO s ON p.IdSeguro = s.IdSeguro
+    INNER JOIN TURNO t ON c.IdTurno = t.IdTurno
+    INNER JOIN HORARIO h ON t.IdHorario = h.IdHorario
+    INNER JOIN MEDICO m ON h.IdMedico = m.IdMedico
+    INNER JOIN CONSULTORIO co ON h.IdConsultorio = co.IdConsultorio
+    ORDER BY c.IdCita
+END
+GO
 
+CREATE OR ALTER PROC USP_RegistrarCita
+    @IdPaciente INT,
+    @IdTurno INT,
+    @Estado VARCHAR(50)
+AS
+BEGIN
+    INSERT INTO CITA (IdPaciente, IdTurno, Estado)
+    VALUES (@IdPaciente, @IdTurno, @Estado);
 
--- Jenny Graciela Guambuguete Solozano
+    UPDATE TURNO
+    SET Estado = 'RESERVADO'
+    WHERE IdTurno = @IdTurno
+END
+GO
+
+CREATE OR ALTER PROC USP_ModificarCita
+    @IdCita INT,
+    @IdPaciente INT,
+    @IdTurno INT,
+    @Estado VARCHAR(50)
+AS
+BEGIN
+    UPDATE CITA
+    SET IdPaciente = @IdPaciente,
+        IdTurno = @IdTurno,
+        Estado = @Estado
+    WHERE IdCita = @IdCita
+END
+GO
+
+CREATE OR ALTER PROC USP_CancelarCita
+    @IdCita INT,
+    @Motivo VARCHAR(500)
+AS
+BEGIN
+    UPDATE CITA
+    SET Estado = 'CANCELADA',
+        MotivoCancelacion = @Motivo
+    WHERE IdCita = @IdCita
+END
+GO
+
+CREATE OR ALTER PROC USP_CancelarCita
+    @IdCita INT,
+    @Motivo VARCHAR(500)
+AS
+BEGIN
+    DECLARE @IdTurno INT;
+
+    SELECT @IdTurno = IdTurno
+    FROM CITA
+    WHERE IdCita = @IdCita
+      AND Estado IN ('PROGRAMADA', 'CONFIRMADA');
+
+    UPDATE CITA
+    SET Estado = 'CANCELADA',
+        MotivoCancelacion = @Motivo
+    WHERE IdCita = @IdCita
+      AND Estado IN ('PROGRAMADA', 'CONFIRMADA');
+
+    UPDATE TURNO
+    SET Estado = 'DISPONIBLE'
+    WHERE IdTurno = @IdTurno
+      AND Estado = 'RESERVADO'
+      AND NOT EXISTS (SELECT 1 FROM CITA WHERE IdTurno = @IdTurno AND Estado IN ('PROGRAMADA', 'CONFIRMADA'))
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarTurnosDisponibles
+    @IdMedico INT,
+    @IdConsultorio INT,
+    @Fecha DATE
+AS
+BEGIN
+    SELECT
+        t.IdTurno,
+        t.Fecha,
+        t.HoraInicio,
+        t.HoraFin
+    FROM TURNO t
+    INNER JOIN HORARIO h ON t.IdHorario = h.IdHorario
+    WHERE h.IdMedico = @IdMedico
+      AND h.IdConsultorio = @IdConsultorio
+      AND t.Fecha = @Fecha
+      AND t.Estado = 'DISPONIBLE'
+      AND NOT EXISTS (SELECT 1 FROM CITA c WHERE c.IdTurno = t.IdTurno AND c.Estado IN ('PROGRAMADA', 'CONFIRMADA'))
+    ORDER BY t.HoraInicio
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarTurnosDisponibles
+    @IdMedico INT,
+    @IdConsultorio INT,
+    @Fecha DATE,
+    @IdTurnoActual INT
+AS
+BEGIN
+    SELECT
+        t.IdTurno,
+        t.HoraInicio,
+        t.HoraFin,
+        t.Estado,
+        h.IdHorario,
+        h.DiaSemana,
+        h.HoraInicio AS InicioHorario,
+        h.HoraFin AS FinHorario
+    FROM TURNO t
+    INNER JOIN HORARIO h ON t.IdHorario = h.IdHorario
+    WHERE h.IdMedico = @IdMedico
+      AND h.IdConsultorio = @IdConsultorio
+      AND t.Fecha = @Fecha
+      AND ((t.Estado = 'DISPONIBLE'
+           AND NOT EXISTS (SELECT 1 FROM CITA c WHERE c.IdTurno = t.IdTurno AND c.Estado IN ('PROGRAMADA', 'CONFIRMADA')))
+           OR t.IdTurno = @IdTurnoActual)
+    ORDER BY t.HoraInicio
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarConsultorios
+AS
+BEGIN
+    SELECT IdConsultorio, Nombre, Distrito, Direccion
+    FROM CONSULTORIO
+    ORDER BY Nombre;
+END
+GO
+
+CREATE OR ALTER PROC USP_ObtenerMotivoCancelacion
+    @IdCita INT
+AS
+BEGIN
+    SELECT MotivoCancelacion
+    FROM CITA
+    WHERE IdCita = @IdCita;
+END
+GO
+
+-- Jenny Guambuguete Solozano
 
 CREATE OR ALTER PROC USP_RegistrarDiagnostico
     @Descripcion VARCHAR(250),
@@ -432,11 +732,11 @@ BEGIN
     INSERT INTO DIAGNOSTICO (Descripcion, TipoDiagnostico)
     VALUES (@Descripcion, @TipoDiagnostico);
 
+
     SELECT SCOPE_IDENTITY() AS IdDiagnostico;
 END
 GO
 
--- Catalogo_diagnosticos 
 CREATE OR ALTER PROC USP_ListarDiagnosticos
 AS
 BEGIN
@@ -447,7 +747,6 @@ BEGIN
 END
 GO
 
--- Selector de atenciones
 CREATE OR ALTER PROC USP_ListarAtencionesResumen
 AS
 BEGIN
@@ -464,8 +763,8 @@ BEGIN
 END
 GO
 
---diagnosticos asociados a una atencion
 CREATE OR ALTER PROC USP_ListarDiagnosticosPorAtencion
+
     @IdAtencion INT
 AS
 BEGIN
@@ -477,14 +776,3 @@ BEGIN
     ORDER BY d.IdDiagnostico;
 END
 GO
-=======
-CREATE OR ALTER PROCEDURE USP_ListarHistorial
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    SELECT h.IdHistorial,p.Nombres,h.FechaCreacion,h.Antecedentes,h.TipoSangre FROM HISTORIAL_CLINICO h INNER JOIN PACIENTE p ON h.IdPaciente = p.IdPaciente
-    ORDER BY h.IdHistorial;
-END;
-GO
-        
