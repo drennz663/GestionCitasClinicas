@@ -38,11 +38,7 @@ public class PanelMedicos extends JPanel {
             if (getText().isEmpty()) {
                 g.setColor(Color.GRAY);
                 g.setFont(getFont());
-                g.drawString(
-                    "Buscar por DNI, nombres o CMP...",
-                    8,
-                    getHeight() / 2 + 5
-                );
+                g.drawString("Buscar por DNI, nombres o CMP...",8, getHeight() / 2 + 5);
             }
         }
     };
@@ -68,24 +64,11 @@ public class PanelMedicos extends JPanel {
         buscador.add(txtBuscar);
 
         // BOTONES
-        JButton btnAgregar = new JButton(
-            "Agregar", Iconos.cargar("plus")
-        );
-
-        JButton btnEditar = new JButton(
-            "Editar", Iconos.cargar("pencil")
-        );
-
-        JButton btnEliminar = new JButton(
-            "Eliminar", Iconos.cargar("trash-2")
-        );
-
-        JButton btnRecargar = new JButton(
-            Iconos.cargar("refresh-cw")
-        );
-        JButton btnActivar = new JButton(
-        	    "Activar", Iconos.cargar("check-circle")
-        	);
+        JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
+        JButton btnEditar = new JButton("Editar", Iconos.cargar("pencil"));
+        JButton btnEliminar = new JButton("Eliminar", Iconos.cargar("trash-2"));
+        JButton btnRecargar = new JButton(Iconos.cargar("refresh-cw"));
+        JButton btnActivar = new JButton("Activar", Iconos.cargar("check-circle"));
 
         btnAgregar.setPreferredSize(new Dimension(110, 28));
         btnEditar.setPreferredSize(new Dimension(100, 28));
