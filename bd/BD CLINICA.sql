@@ -732,11 +732,11 @@ BEGIN
     INSERT INTO DIAGNOSTICO (Descripcion, TipoDiagnostico)
     VALUES (@Descripcion, @TipoDiagnostico);
 
-
     SELECT SCOPE_IDENTITY() AS IdDiagnostico;
 END
 GO
 
+-- Catalogo_diagnosticos
 CREATE OR ALTER PROC USP_ListarDiagnosticos
 AS
 BEGIN
@@ -764,7 +764,6 @@ END
 GO
 
 CREATE OR ALTER PROC USP_ListarDiagnosticosPorAtencion
-
     @IdAtencion INT
 AS
 BEGIN
