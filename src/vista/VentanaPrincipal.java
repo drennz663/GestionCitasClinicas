@@ -2,7 +2,6 @@
 package vista;
 
 import java.awt.*;
-
 import java.net.URL;
 import javax.swing.*;
 import util.Iconos;
@@ -51,7 +50,6 @@ public class VentanaPrincipal extends JFrame {
         pestanas.addTab("Pacientes", Iconos.cargar("users"), new PanelPacientes());
         pestanas.addTab("Medicos", Iconos.cargar("stethoscope"), new PanelMedicos());
         pestanas.addTab("Citas", Iconos.cargar("calendar-check"), new PanelCitas());
-        pestanas.addTab("Diagnosticos", Iconos.cargar("clipboard-plus"), new PanelDiagnosticos());
         //pestanas.addTab("Consultorios", Iconos.cargar("building-2"), gestionConsultorios);
        //pestanas.addTab("Atenciones", Iconos.cargar("clipboard-plus"), crearPanel("Gestion de Atenciones"));
         pestanas.addTab("Historial", Iconos.cargar("file-heart"), new PanelHistorial());
