@@ -104,30 +104,6 @@ public class Paciente extends Persona {
         return null;
     }
     
-    /*
-    public static void buscarPacientePorDNI(List<Paciente> pacientes, Scanner sc) {
-        while (true) {
-            System.out.print("\nIngrese DNI (0 para volver): ");
-            String dni = sc.nextLine().trim();
-
-            if (dni.equals("0"))
-                return;
-
-            if (!Persona.validarDNI(dni)) {
-                System.out.println("El DNI debe tener 8 digitos");
-                continue;
-            }
-
-            Paciente paciente = obtenerPacientePorDNI(pacientes, dni);
-
-            if (paciente != null)
-                paciente.mostrarInformacion();
-            else
-                System.out.println("Paciente no encontrado");
-        }
-    }
-    */
-    
     public static List<Paciente> buscarPacientes(List<Paciente> pacientes, String texto) {
         List<Paciente> encontrados = new ArrayList<>();
         texto = texto.trim().toLowerCase();
@@ -138,6 +114,13 @@ public class Paciente extends Persona {
             }
         }
         return encontrados;
+    }
+    
+    public static Paciente obtenerPacientePorId(List<Paciente> pacientes, int id) {
+        for (Paciente p : pacientes) {
+            if (p.getIdPaciente() == id) return p;
+        }
+        return null;
     }
 
 }
