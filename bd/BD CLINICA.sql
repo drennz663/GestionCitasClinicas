@@ -507,3 +507,79 @@ BEGIN
     ORDER BY m.IdMedico;
 END;
 GO
+
+
+-- Jenny Graciela Guambuguete Solozano
+
+CREATE OR ALTER PROC USP_RegistrarDiagnostico
+    @Descripcion VARCHAR(250),
+    @TipoDiagnostico VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SET @Descripcion = LTRIM(RTRIM(@Descripcion));
+    SET @TipoDiagnostico = UPPER(LTRIM(RTRIM(@TipoDiagnostico)));
+
+    IF @Descripcion = '' OR @TipoDiagnostico = ''
+    BEGIN
+        RAISERROR('La descripcion y el tipo de diagnostico son obligatorios.', 16, 1);
+        RETURN;
+    END
+
+    IF EXISTS (SELECT 1 FROM DIAGNOSTICO
+               WHERE Descripcion = @Descripcion
+                 AND TipoDiagnostico = @TipoDiagnostico)
+    BEGIN
+        RAISERROR('Ya existe un diagnostico con la misma descripcion y tipo.', 16, 1);
+        RETURN;
+    END
+
+    INSERT INTO DIAGNOSTICO (Descripcion, TipoDiagnostico)
+    VALUES (@Descripcion, @TipoDiagnostico);
+
+    SELECT SCOPE_IDENTITY() AS IdDiagnostico;
+END
+GO
+
+-- Catalogo_diagnosticos 
+CREATE OR ALTER PROC USP_ListarDiagnosticos
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT IdDiagnostico, Descripcion, TipoDiagnostico
+    FROM DIAGNOSTICO
+    ORDER BY IdDiagnostico DESC;
+END
+GO
+
+-- Selector de atenciones
+CREATE OR ALTER PROC USP_ListarAtencionesResumen
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT a.IdAtencion,
+           a.FechaAtencion,
+           a.Motivo,
+           p.DNI,
+           p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno AS Paciente
+    FROM ATENCION a
+    INNER JOIN CITA c ON a.IdCita = c.IdCita
+    INNER JOIN PACIENTE p ON c.IdPaciente = p.IdPaciente
+    ORDER BY a.FechaAtencion DESC, a.IdAtencion DESC;
+END
+GO
+
+--diagnosticos asociados a una atencion
+CREATE OR ALTER PROC USP_ListarDiagnosticosPorAtencion
+    @IdAtencion INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT d.IdDiagnostico, d.Descripcion, d.TipoDiagnostico
+    FROM ATENCION_DIAGNOSTICO ad
+    INNER JOIN DIAGNOSTICO d ON ad.IdDiagnostico = d.IdDiagnostico
+    WHERE ad.IdAtencion = @IdAtencion
+    ORDER BY d.IdDiagnostico;
+END
+GO
