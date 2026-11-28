@@ -26,6 +26,10 @@ public class Medicamento {
     public void setDescripcion(String descripcion) {
         if (descripcion == null || descripcion.isBlank())
             throw new IllegalArgumentException("Descripcion obligatoria");
+
+        if (descripcion.trim().length() > 200)
+            throw new IllegalArgumentException("Descripcion demasiado larga");
+
         this.descripcion = descripcion.trim();
     }
 }
