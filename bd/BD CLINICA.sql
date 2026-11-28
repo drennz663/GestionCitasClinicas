@@ -507,3 +507,198 @@ BEGIN
     ORDER BY m.IdMedico;
 END;
 GO
+
+CREATE OR ALTER PROC USP_ListarCitas
+AS
+BEGIN
+    SELECT
+        -- CITA
+        c.IdCita,
+        c.IdPaciente,
+        c.IdTurno,
+        c.Estado,
+        c.MotivoCancelacion,
+        -- PACIENTE
+        p.DNI AS DniPaciente,
+        p.Nombres AS NombresPaciente,
+        p.ApellidoPaterno AS PaternoPaciente,
+        p.ApellidoMaterno AS MaternoPaciente,
+        p.FechaNacimiento,
+        p.Sexo AS SexoPaciente,
+        p.Direccion AS DireccionPaciente,
+        p.Telefono,
+        p.Correo,
+        p.IdSeguro,
+        s.NombreSeguro,
+        -- MEDICO
+        m.IdMedico,
+        m.DNI AS DniMedico,
+        m.Nombres AS NombresMedico,
+        m.ApellidoPaterno AS PaternoMedico,
+        m.ApellidoMaterno AS MaternoMedico,
+        m.FechaNacimiento AS FechaNacimientoMedico,
+        m.Sexo AS SexoMedico,
+        m.CMP,
+        m.Activo,
+        -- CONSULTORIO
+        co.IdConsultorio,
+        co.Nombre AS NombreConsultorio,
+        co.Distrito,
+        co.Direccion AS DireccionConsultorio,
+        -- HORARIO
+        h.IdHorario,
+        h.DiaSemana,
+        h.HoraInicio AS InicioHorario,
+        h.HoraFin AS FinHorario,
+        -- TURNO
+        t.Fecha,
+        t.HoraInicio,
+        t.HoraFin,
+        t.Estado AS EstadoTurno
+    FROM CITA c
+    INNER JOIN PACIENTE p ON c.IdPaciente = p.IdPaciente
+    INNER JOIN SEGURO s ON p.IdSeguro = s.IdSeguro
+    INNER JOIN TURNO t ON c.IdTurno = t.IdTurno
+    INNER JOIN HORARIO h ON t.IdHorario = h.IdHorario
+    INNER JOIN MEDICO m ON h.IdMedico = m.IdMedico
+    INNER JOIN CONSULTORIO co ON h.IdConsultorio = co.IdConsultorio
+    ORDER BY c.IdCita
+END
+GO
+
+CREATE OR ALTER PROC USP_RegistrarCita
+    @IdPaciente INT,
+    @IdTurno INT,
+    @Estado VARCHAR(50)
+AS
+BEGIN
+    INSERT INTO CITA (IdPaciente, IdTurno, Estado)
+    VALUES (@IdPaciente, @IdTurno, @Estado);
+
+    UPDATE TURNO
+    SET Estado = 'RESERVADO'
+    WHERE IdTurno = @IdTurno
+END
+GO
+
+CREATE OR ALTER PROC USP_ModificarCita
+    @IdCita INT,
+    @IdPaciente INT,
+    @IdTurno INT,
+    @Estado VARCHAR(50)
+AS
+BEGIN
+    UPDATE CITA
+    SET IdPaciente = @IdPaciente,
+        IdTurno = @IdTurno,
+        Estado = @Estado
+    WHERE IdCita = @IdCita
+END
+GO
+
+CREATE OR ALTER PROC USP_CancelarCita
+    @IdCita INT,
+    @Motivo VARCHAR(500)
+AS
+BEGIN
+    UPDATE CITA
+    SET Estado = 'CANCELADA',
+        MotivoCancelacion = @Motivo
+    WHERE IdCita = @IdCita
+END
+GO
+
+CREATE OR ALTER PROC USP_CancelarCita
+    @IdCita INT,
+    @Motivo VARCHAR(500)
+AS
+BEGIN
+    DECLARE @IdTurno INT;
+
+    SELECT @IdTurno = IdTurno
+    FROM CITA
+    WHERE IdCita = @IdCita
+      AND Estado IN ('PROGRAMADA', 'CONFIRMADA');
+
+    UPDATE CITA
+    SET Estado = 'CANCELADA',
+        MotivoCancelacion = @Motivo
+    WHERE IdCita = @IdCita
+      AND Estado IN ('PROGRAMADA', 'CONFIRMADA');
+
+    UPDATE TURNO
+    SET Estado = 'DISPONIBLE'
+    WHERE IdTurno = @IdTurno
+      AND Estado = 'RESERVADO'
+      AND NOT EXISTS (SELECT 1 FROM CITA WHERE IdTurno = @IdTurno AND Estado IN ('PROGRAMADA', 'CONFIRMADA'))
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarTurnosDisponibles
+    @IdMedico INT,
+    @IdConsultorio INT,
+    @Fecha DATE
+AS
+BEGIN
+    SELECT
+        t.IdTurno,
+        t.Fecha,
+        t.HoraInicio,
+        t.HoraFin
+    FROM TURNO t
+    INNER JOIN HORARIO h ON t.IdHorario = h.IdHorario
+    WHERE h.IdMedico = @IdMedico
+      AND h.IdConsultorio = @IdConsultorio
+      AND t.Fecha = @Fecha
+      AND t.Estado = 'DISPONIBLE'
+      AND NOT EXISTS (SELECT 1 FROM CITA c WHERE c.IdTurno = t.IdTurno AND c.Estado IN ('PROGRAMADA', 'CONFIRMADA'))
+    ORDER BY t.HoraInicio
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarTurnosDisponibles
+    @IdMedico INT,
+    @IdConsultorio INT,
+    @Fecha DATE,
+    @IdTurnoActual INT
+AS
+BEGIN
+    SELECT
+        t.IdTurno,
+        t.HoraInicio,
+        t.HoraFin,
+        t.Estado,
+        h.IdHorario,
+        h.DiaSemana,
+        h.HoraInicio AS InicioHorario,
+        h.HoraFin AS FinHorario
+    FROM TURNO t
+    INNER JOIN HORARIO h ON t.IdHorario = h.IdHorario
+    WHERE h.IdMedico = @IdMedico
+      AND h.IdConsultorio = @IdConsultorio
+      AND t.Fecha = @Fecha
+      AND ((t.Estado = 'DISPONIBLE'
+           AND NOT EXISTS (SELECT 1 FROM CITA c WHERE c.IdTurno = t.IdTurno AND c.Estado IN ('PROGRAMADA', 'CONFIRMADA')))
+           OR t.IdTurno = @IdTurnoActual)
+    ORDER BY t.HoraInicio
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarConsultorios
+AS
+BEGIN
+    SELECT IdConsultorio, Nombre, Distrito, Direccion
+    FROM CONSULTORIO
+    ORDER BY Nombre;
+END
+GO
+
+CREATE OR ALTER PROC USP_ObtenerMotivoCancelacion
+    @IdCita INT
+AS
+BEGIN
+    SELECT MotivoCancelacion
+    FROM CITA
+    WHERE IdCita = @IdCita;
+END
+GO

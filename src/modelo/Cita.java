@@ -2,6 +2,7 @@ package modelo;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -87,40 +88,32 @@ public class Cita {
         this.estado = estado;
     }
 
-    public static void filtrarPorEstado(List<Cita> citas, Scanner sc) {
-        System.out.print("Estado (PROGRAMADA, CONFIRMADA, ATENDIDA, CANCELADA, NO ASISTIO): ");
-        String estado = sc.nextLine().trim();
+    public static List<Cita> filtrarPorEstado(List<Cita> citas, String estado) {
+        List<Cita> resultado = new ArrayList<>();
 
-        boolean encontrada = false;
         for (Cita c : citas) {
-            if (c.getEstado().equalsIgnoreCase(estado)) {
-                System.out.println("Cita " + c.getIdCita()
-                        + " | Paciente: " + c.getPaciente().getNombreCompleto()
-                        + " | Medico: " + c.getMedico().getNombreCompleto()
-                        + " | " + c.getFecha() + " " + c.getHora()
-                        + " | " + c.getEstado());
-                encontrada = true;
+            if (estado.equals("TODOS") || c.getEstado().equals(estado)) {
+                resultado.add(c);
             }
         }
 
-        if (!encontrada) {
-            System.out.println("No hay citas con ese estado");
-        }
+        return resultado;
     }
 
-    // VALIDAR SI EL MEDICO YA TIENE UNA CITA
-    public static boolean tieneCita(List<Cita> citas, Turno turno) {
-        for (Cita c : citas) {
-            if (!c.getEstado().equals("CANCELADA") && !c.getEstado().equals("NO ASISTIO") &&
-                    c.getMedico().getDni().equals(turno.getHorario().getMedico().getDni())
-                    && c.getFecha().equals(turno.getFecha())
-                    && turno.getHoraInicio().isBefore(c.getTurno().getHoraFin())
-                    && turno.getHoraFin().isAfter(c.getHora())) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // VALIDAR SI EL MEDICO YA TIENE UNA CITA - RF-17
+	public static boolean tieneCita(List<Cita> citas, Turno turno, int idCitaActual) {
+		for (Cita c : citas) {
+			if (c.getIdCita() != idCitaActual
+					&& (c.getEstado().equals("PROGRAMADA") || c.getEstado().equals("CONFIRMADA"))
+					&& c.getMedico().getIdMedico() == turno.getHorario().getMedico().getIdMedico()
+					&& c.getFecha().equals(turno.getFecha())
+					&& turno.getHoraInicio().isBefore(c.getTurno().getHoraFin())
+					&& turno.getHoraFin().isAfter(c.getHora())) {
+				return true;
+			}
+		}
+		return false;
+	}
 
     public static void consultarPorPaciente(List<Cita> citas, Scanner sc) {
         System.out.print("DNI del paciente: ");

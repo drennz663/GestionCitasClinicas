@@ -483,7 +483,7 @@ public class Principal2 {
                     cancelarCita();
                     break;
                 case 5:
-                    Cita.filtrarPorEstado(citas, sc);
+                    //Cita.filtrarPorEstado(citas, sc);
                     break;
                 case 6:
                     Cita.consultarPorPaciente(citas, sc);

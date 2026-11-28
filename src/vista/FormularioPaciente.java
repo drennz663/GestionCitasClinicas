@@ -168,10 +168,10 @@ public class FormularioPaciente extends JDialog {
             );
 
             if (paciente == null) {
-//                PacienteDAO.registrar(datos);
+                PacienteDAO.registrar(datos);
             } else {
                 datos.setIdPaciente(paciente.getIdPaciente());
-//                PacienteDAO.modificar(datos);
+                PacienteDAO.modificar(datos);
             }
 
             guardado = true;

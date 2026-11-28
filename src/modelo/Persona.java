@@ -2,6 +2,9 @@
 package modelo;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 import interfaces.Consultable;
 
 public abstract class Persona implements Consultable{
@@ -61,8 +64,7 @@ public abstract class Persona implements Consultable{
     }
 
     public void setApellidoMaterno(String apellidoMaterno) {
-        if (apellidoMaterno == null ||
-            apellidoMaterno.isBlank()) {
+        if (apellidoMaterno == null || apellidoMaterno.isBlank()) {
             throw new IllegalArgumentException("Apellido materno obligatorio");
         }
         this.apellidoMaterno = apellidoMaterno;
@@ -72,11 +74,8 @@ public abstract class Persona implements Consultable{
         return fechaNacimiento;
     }
 
-    public void setFechaNacimiento(
-            LocalDate fechaNacimiento) {
-
-        if (fechaNacimiento == null ||
-            fechaNacimiento.isAfter(LocalDate.now())) {
+    public void setFechaNacimiento(LocalDate fechaNacimiento) {
+        if (fechaNacimiento == null || fechaNacimiento.isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("Fecha de nacimiento invalida");
         }
         this.fechaNacimiento = fechaNacimiento;
@@ -105,6 +104,17 @@ public abstract class Persona implements Consultable{
         System.out.println("Nombre Completo: " + getNombreCompleto());
         System.out.println("Fecha de Nacimiento: " + getFechaNacimiento());
         System.out.println("Sexo: " + getSexo());
+    }
+    
+    public static <T extends Persona> List<T> buscarPersonas(List<T> personas, String texto) {
+        List<T> resultado = new ArrayList<>();
+
+        for (T p : personas) {
+            if (p.getDni().contains(texto) || p.getNombreCompleto().toLowerCase().contains(texto.toLowerCase())) {
+                resultado.add(p);
+            }
+        }
+        return resultado;
     }
     
     public static boolean validarDNI(String dni) {
