@@ -702,3 +702,15 @@ BEGIN
     WHERE IdCita = @IdCita;
 END
 GO
+
+
+CREATE OR ALTER PROCEDURE USP_ListarHistorial
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT h.IdHistorial,p.Nombres,h.FechaCreacion,h.Antecedentes,h.TipoSangre FROM HISTORIAL_CLINICO h INNER JOIN PACIENTE p ON h.IdPaciente = p.IdPaciente
+    ORDER BY h.IdHistorial;
+END;
+GO
+        
