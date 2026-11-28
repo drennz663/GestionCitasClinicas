@@ -20,6 +20,15 @@ public class Paciente extends Persona {
         setSeguro(seguro);
     }
 
+    public Paciente(){
+
+    }
+
+    @Override
+    public String toString() {
+        return getNombreCompleto();
+    }
+
     public int getIdPaciente() {
         return idPaciente;
     }
