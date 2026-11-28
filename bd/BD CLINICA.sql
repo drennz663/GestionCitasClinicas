@@ -703,8 +703,18 @@ BEGIN
 END
 GO
 
--- Jenny Guambuguete Solozano
 
+CREATE OR ALTER PROCEDURE USP_ListarHistorial
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT h.IdHistorial,p.Nombres,h.FechaCreacion,h.Antecedentes,h.TipoSangre FROM HISTORIAL_CLINICO h INNER JOIN PACIENTE p ON h.IdPaciente = p.IdPaciente
+    ORDER BY h.IdHistorial;
+END;
+GO
+
+-- Jenny Graciela Guambuguete Solozano
 CREATE OR ALTER PROC USP_RegistrarDiagnostico
     @Descripcion VARCHAR(250),
     @TipoDiagnostico VARCHAR(50)
@@ -732,9 +742,9 @@ BEGIN
     INSERT INTO DIAGNOSTICO (Descripcion, TipoDiagnostico)
     VALUES (@Descripcion, @TipoDiagnostico);
 
-
     SELECT SCOPE_IDENTITY() AS IdDiagnostico;
 END
+
 GO
 
 CREATE OR ALTER PROC USP_ListarDiagnosticos
@@ -764,10 +774,10 @@ END
 GO
 
 CREATE OR ALTER PROC USP_ListarDiagnosticosPorAtencion
-
     @IdAtencion INT
 AS
 BEGIN
+
     SET NOCOUNT ON;
     SELECT d.IdDiagnostico, d.Descripcion, d.TipoDiagnostico
     FROM ATENCION_DIAGNOSTICO ad
@@ -776,3 +786,4 @@ BEGIN
     ORDER BY d.IdDiagnostico;
 END
 GO
+        
