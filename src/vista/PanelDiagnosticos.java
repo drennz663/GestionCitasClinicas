@@ -29,6 +29,8 @@ public class PanelDiagnosticos extends JPanel {
     private JComboBox<AtencionResumen> cboAtenciones = new JComboBox<>();
     private JLabel lblDetalle = new JLabel(" ");
     private DefaultTableModel modeloAtencion = crearModelo();
+    //RF - 31
+    private JTable tabla;
 
     public PanelDiagnosticos() {
         setLayout(new BorderLayout(10, 15));
@@ -60,6 +62,7 @@ public class PanelDiagnosticos extends JPanel {
 
         JButton btnGuardar = new JButton("Guardar", Iconos.cargar("plus"));
         JButton btnRecargar = new JButton(Iconos.cargar("refresh-cw"));
+        JButton btnModificar = new JButton("Modificar", Iconos.cargar("pencil"));
         btnRecargar.setToolTipText("Recargar catalogo de diagnosticos");
 
         JPanel formulario = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
@@ -68,6 +71,7 @@ public class PanelDiagnosticos extends JPanel {
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 18));
         botones.add(btnGuardar);
         botones.add(btnRecargar);
+        botones.add(btnModificar);
         formulario.add(botones);
 
         JTable tabla = new JTable(modeloCatalogo);
@@ -79,6 +83,7 @@ public class PanelDiagnosticos extends JPanel {
         btnGuardar.addActionListener(e -> registrarDiagnostico());
         txtDescripcion.addActionListener(e -> registrarDiagnostico());
         btnRecargar.addActionListener(e -> cargarCatalogo());
+        btnModificar.addActionListener(e -> modificarDiagnostico());
         return panel;
     }
 
@@ -183,6 +188,31 @@ public class PanelDiagnosticos extends JPanel {
         modelo.setRowCount(0);
         for (Diagnostico d : lista) {
             modelo.addRow(new Object[]{d.getIdDiagnostico(), d.getDescripcion(), d.getTipoDiagnostico()});
+        }
+    }
+
+
+    // ******* RF-31: Modificar la descripción ***********
+    private void modificarDiagnostico() { 
+        int fila = tabla.getSelectedRow();
+        if (fila == -1) { 
+            Mensajes.advertencia(this, "Seleccione un diagnostico.");
+            return;
+        }
+        try {
+            int id = (int) modeloCatalogo.getValueAt(fila, 0);
+            Diagnostico d = new Diagnostico(txtDescripcion.getText(), (String) cboTipo.getSelectedItem());
+            d.setIdDiagnostico(id); 
+
+            if (DiagnosticoDAO.modificar(d)) {
+                Mensajes.exito(this, "Diagnostico modificado.");
+                txtDescripcion.setText("");
+                cargarCatalogo(); 
+            } else {
+                Mensajes.advertencia(this, "No se pudo modificar el diagnostico.");
+            }
+        } catch (Exception e) {
+            Mensajes.error(this, "Error al modificar: " + e.getMessage());
         }
     }
 }
