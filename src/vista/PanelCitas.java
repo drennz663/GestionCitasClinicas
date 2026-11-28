@@ -3,7 +3,6 @@ package vista;
 
 import java.awt.*;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
@@ -12,32 +11,31 @@ import javax.swing.table.DefaultTableModel;
 import dao.CitaDAO;
 import dao.PacienteDAO;
 import dao.MedicoDao;
-import modelo.Cita;
-import modelo.Paciente;
-import modelo.Medico;
-import modelo.Consultorio;
+import dao.ConsultorioDAO;
+import modelo.*;
 import util.Iconos;
 import util.Tablas;
 import util.Mensajes;
 import util.Placeholder;
-import dao.ConsultorioDAO;
 
 public class PanelCitas extends JPanel {
 
     private static final long serialVersionUID = 1L;
-    private DefaultTableModel modelo;
-    private JTable tabla;
+    private DefaultTableModel modeloPacientes, modeloCitas;
+    private JTable tablaPacientes, tablaCitas;
     private List<Cita> citas = new ArrayList<>();
     private List<Paciente> pacientes = new ArrayList<>();
     private List<Medico> medicos = new ArrayList<>();
 
-    private JTextField txtBuscar = new Placeholder(25, "Buscar por DNI, paciente o medico...");
-    private JTextField txtDesde = new Placeholder(10, "AAAA-MM-DD");
-    private JTextField txtHasta = new Placeholder(10, "AAAA-MM-DD");
+    private JTextField txtBuscar = new Placeholder(20, "Buscar DNI o paciente...");
     private JComboBox<Consultorio> cbConsultorio = new JComboBox<>();
-    private JComboBox<String> cbEstado = new JComboBox<>(
-        new String[]{"TODOS", "PROGRAMADA", "CONFIRMADA", "ATENDIDA", "CANCELADA", "NO ASISTIO"}
-    );
+    private JComboBox<String> cbEstado = new JComboBox<>(new String[]{
+        "TODOS", "PROGRAMADA", "CONFIRMADA", "ATENDIDA", "CANCELADA", "NO ASISTIO"
+    });
+
+    private int mes = LocalDate.now().getMonthValue();
+    private int anio = LocalDate.now().getYear();
+    private JLabel lblMes = new JLabel("", SwingConstants.CENTER);
     private boolean cargandoFiltros = false;
 
     public PanelCitas() {
@@ -50,24 +48,9 @@ public class PanelCitas extends JPanel {
         titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
         titulo.setForeground(new Color(25, 70, 100));
 
-        // BOTONES
-        JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
-        JButton btnEditar = new JButton("Editar", Iconos.cargar("pencil"));
-        JButton btnCancelar = new JButton("Cancelar Cita", Iconos.cargar("x"));
-        JButton btnVerMotivo = new JButton("Ver motivo");
-        JButton btnRecargar = new JButton(Iconos.cargar("refresh-cw"));
-        JButton btnLimpiar = new JButton("Limpiar");
-
-        btnAgregar.setPreferredSize(new Dimension(110, 28));
-        btnEditar.setPreferredSize(new Dimension(100, 28));
-        btnCancelar.setPreferredSize(new Dimension(135, 28));
-        btnVerMotivo.setPreferredSize(new Dimension(110, 28));
-        btnRecargar.setPreferredSize(new Dimension(42, 28));
-        btnRecargar.setToolTipText("Recargar citas");
-
-        // PRIMERA FILA: CONSULTORIO Y ESTADO
-        JPanel fila1 = new JPanel(new GridLayout(1, 2, 20, 0));
-        fila1.setOpaque(false);
+        // FILTROS CONSULTORIO Y ESTADO
+        JPanel filaFiltros = new JPanel(new GridLayout(1, 2, 20, 0));
+        filaFiltros.setOpaque(false);
 
         JPanel panelConsultorio = new JPanel(new BorderLayout(10, 0));
         panelConsultorio.setOpaque(false);
@@ -78,38 +61,25 @@ public class PanelCitas extends JPanel {
         panelEstado.setOpaque(false);
         panelEstado.add(new JLabel("Estado:"), BorderLayout.WEST);
         panelEstado.add(cbEstado, BorderLayout.CENTER);
+        filaFiltros.add(panelConsultorio);
+        filaFiltros.add(panelEstado);
 
-        fila1.add(panelConsultorio);
-        fila1.add(panelEstado);
-
-        cbConsultorio.setRenderer((lista, valor, indice, seleccionado, foco) -> {
-            JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                .getListCellRendererComponent(lista, valor, indice, seleccionado, foco);
+        cbConsultorio.setRenderer((lista, valor, i, sel, foco) -> {
+            JLabel lbl = (JLabel) new DefaultListCellRenderer().getListCellRendererComponent(lista, valor, i, sel, foco);
             lbl.setText(valor == null ? "TODOS" : valor.getNombre() + " - " + valor.getDistrito());
             return lbl;
         });
 
-        // SEGUNDA FILA: FECHAS Y LIMPIAR
-        JPanel fila2 = new JPanel(new BorderLayout());
-        fila2.setOpaque(false);
+        // BOTONES
+        JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
+        JButton btnEditar = new JButton("Editar", Iconos.cargar("pencil"));
+        JButton btnCancelar = new JButton("Cancelar Cita", Iconos.cargar("x"));
+        JButton btnVerMotivo = new JButton("Ver motivo");
 
-        JPanel fechas = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        fechas.setOpaque(false);
-        txtDesde.setPreferredSize(new Dimension(125, 28));
-        txtHasta.setPreferredSize(new Dimension(125, 28));
-        fechas.add(new JLabel("Desde:"));
-        fechas.add(txtDesde);
-        fechas.add(new JLabel("Hasta:"));
-        fechas.add(txtHasta);
-
-        fila2.add(fechas, BorderLayout.WEST);
-        fila2.add(btnLimpiar, BorderLayout.EAST);
-
-        // TERCERA FILA: BUSCADOR Y BOTONES
-        JPanel fila3 = new JPanel(new BorderLayout(10, 0));
-        fila3.setOpaque(false);
-        txtBuscar.setPreferredSize(new Dimension(280, 28));
-        txtBuscar.setToolTipText("Buscar por DNI, paciente o medico");
+        btnAgregar.setPreferredSize(new Dimension(110, 28));
+        btnEditar.setPreferredSize(new Dimension(100, 28));
+        btnCancelar.setPreferredSize(new Dimension(135, 28));
+        btnVerMotivo.setPreferredSize(new Dimension(110, 28));
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         botones.setOpaque(false);
@@ -117,17 +87,12 @@ public class PanelCitas extends JPanel {
         botones.add(btnEditar);
         botones.add(btnCancelar);
         botones.add(btnVerMotivo);
-        botones.add(btnRecargar);
-
-        fila3.add(txtBuscar, BorderLayout.WEST);
-        fila3.add(botones, BorderLayout.EAST);
 
         // PANEL SUPERIOR
-        JPanel controles = new JPanel(new GridLayout(3, 1, 0, 12));
+        JPanel controles = new JPanel(new GridLayout(2, 1, 0, 12));
         controles.setOpaque(false);
-        controles.add(fila1);
-        controles.add(fila2);
-        controles.add(fila3);
+        controles.add(filaFiltros);
+        controles.add(botones);
 
         JPanel superior = new JPanel(new BorderLayout(10, 15));
         superior.setOpaque(false);
@@ -135,63 +100,130 @@ public class PanelCitas extends JPanel {
         superior.add(controles, BorderLayout.CENTER);
         add(superior, BorderLayout.NORTH);
 
-        // TABLA
-        String[] columnas = {"ID", "Paciente", "Medico", "Fecha", "Hora", "Consultorio", "Estado"};
-
-        modelo = new DefaultTableModel(columnas, 0) {
+        // TABLA PACIENTES
+        modeloPacientes = new DefaultTableModel(new String[]{"DNI", "Nombre completo"}, 0) {
             private static final long serialVersionUID = 1L;
-
-            @Override
-            public boolean isCellEditable(int fila, int columna) {
-                return false;
-            }
+            public boolean isCellEditable(int f, int c) { return false; }
         };
 
-        tabla = new JTable(modelo);
-        Tablas.configurar(tabla, new int[]{50, 180, 180, 110, 90, 140, 120});
-        add(new JScrollPane(tabla), BorderLayout.CENTER);
+        tablaPacientes = new JTable(modeloPacientes);
+        tablaPacientes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        Tablas.configurar(tablaPacientes, new int[]{95, 220});
+
+        txtBuscar.setPreferredSize(new Dimension(280, 28));
+        JPanel superiorPacientes = new JPanel(new BorderLayout());
+        superiorPacientes.setOpaque(false);
+        superiorPacientes.add(txtBuscar, BorderLayout.CENTER);
+
+        JPanel panelPacientes = new JPanel(new BorderLayout(5, 10));
+        panelPacientes.setBackground(getBackground());
+        panelPacientes.add(superiorPacientes, BorderLayout.NORTH);
+        panelPacientes.add(new JScrollPane(tablaPacientes), BorderLayout.CENTER);
+
+        // TABLA CITAS
+        modeloCitas = new DefaultTableModel(
+            new String[]{"ID", "Medico", "Fecha", "Hora", "Consultorio", "Estado"}, 0
+        ) {
+            private static final long serialVersionUID = 1L;
+            public boolean isCellEditable(int f, int c) { return false; }
+        };
+
+        tablaCitas = new JTable(modeloCitas);
+        tablaCitas.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        Tablas.configurar(tablaCitas, new int[]{50, 170, 110, 80, 145, 110});
+
+        // NAVEGACION POR MES Y AÑO
+        JButton btnAnterior = new JButton(Iconos.cargar("chevron-left"));
+        JButton btnSiguiente = new JButton(Iconos.cargar("chevron-right"));
+        btnAnterior.setPreferredSize(new Dimension(42, 28));
+        btnSiguiente.setPreferredSize(new Dimension(42, 28));
+        lblMes.setFont(new Font("SansSerif", Font.BOLD, 14));
+        lblMes.setPreferredSize(new Dimension(175, 28));
+        actualizarMes();
+
+        JPanel filaMes = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        filaMes.setOpaque(false);
+        filaMes.add(btnAnterior);
+        filaMes.add(lblMes);
+        filaMes.add(btnSiguiente);
+
+        JPanel panelCitas = new JPanel(new BorderLayout(5, 10));
+        panelCitas.setBackground(getBackground());
+        panelCitas.add(filaMes, BorderLayout.NORTH);
+        panelCitas.add(new JScrollPane(tablaCitas), BorderLayout.CENTER);
+
+        // DIVIDIR LAS TABLAS
+        JSplitPane division = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, panelPacientes, panelCitas);
+        division.setBackground(getBackground());
+        division.setResizeWeight(0.28);
+        division.setDividerLocation(300);
+        division.setContinuousLayout(true);
+        division.setBorder(null);
+        panelPacientes.setMinimumSize(new Dimension(220, 200));
+        panelCitas.setMinimumSize(new Dimension(570, 200));
+        add(division, BorderLayout.CENTER);
 
         // EVENTOS
+        tablaPacientes.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) mostrarCitas();
+        });
+
+        txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { mostrarPacientes(); }
+            public void removeUpdate(DocumentEvent e) { mostrarPacientes(); }
+            public void changedUpdate(DocumentEvent e) { mostrarPacientes(); }
+        });
+
+        btnAnterior.addActionListener(e -> cambiarMes(-1));
+        btnSiguiente.addActionListener(e -> cambiarMes(1));
+        cbConsultorio.addActionListener(e -> mostrarCitas());
+        cbEstado.addActionListener(e -> mostrarCitas());
+
         btnAgregar.addActionListener(e -> agregarCita());
         btnEditar.addActionListener(e -> editarCita());
         btnCancelar.addActionListener(e -> cancelarCita());
         btnVerMotivo.addActionListener(e -> verMotivo());
-        btnRecargar.addActionListener(e -> cargarCitas());
-
-        btnLimpiar.addActionListener(e -> {
-            cargandoFiltros = true;
-            txtBuscar.setText("");
-            txtDesde.setText("");
-            txtHasta.setText("");
-            cbConsultorio.setSelectedIndex(0);
-            cbEstado.setSelectedIndex(0);
-            cargandoFiltros = false;
-            mostrarCitas();
-        });
-
-        DocumentListener filtroTexto = new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { mostrarCitas(); }
-            public void removeUpdate(DocumentEvent e) { mostrarCitas(); }
-            public void changedUpdate(DocumentEvent e) { mostrarCitas(); }
-        };
-
-        txtBuscar.getDocument().addDocumentListener(filtroTexto);
-        txtDesde.getDocument().addDocumentListener(filtroTexto);
-        txtHasta.getDocument().addDocumentListener(filtroTexto);
-
-        cbConsultorio.addActionListener(e -> mostrarCitas());
-        cbEstado.addActionListener(e -> mostrarCitas());
 
         cargarConsultorios();
         cargarCitas();
     }
 
-    // CARGAR CITAS
+    // CAMBIAR MES
+    private void cambiarMes(int cambio) {
+        LocalDate fecha = LocalDate.of(anio, mes, 1).plusMonths(cambio);
+        mes = fecha.getMonthValue();
+        anio = fecha.getYear();
+        actualizarMes();
+        mostrarCitas();
+    }
+
+    // MOSTRAR MES Y AÑO
+    private void actualizarMes() {
+        String[] meses = {"Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"};
+        lblMes.setText(meses[mes - 1] + " " + anio);
+    }
+
+    // CARGAR CITAS Y PACIENTES
     private void cargarCitas() {
         try {
+            Paciente actual = obtenerPacienteSeleccionado();
+            int idPaciente = actual == null ? -1 : actual.getIdPaciente();
+
             citas = CitaDAO.listar();
             pacientes = PacienteDAO.listar();
             medicos = MedicoDao.listar();
+            mostrarPacientes();
+
+            if (idPaciente != -1) {
+                for (int i = 0; i < tablaPacientes.getRowCount(); i++) {
+                    Paciente p = buscarPaciente(tablaPacientes.getValueAt(i, 0).toString());
+                    if (p != null && p.getIdPaciente() == idPaciente) {
+                        tablaPacientes.setRowSelectionInterval(i, i);
+                        break;
+                    }
+                }
+            }
             mostrarCitas();
         } catch (Exception e) {
             Mensajes.error(this, "Error al cargar citas: " + e.getMessage());
@@ -204,11 +236,7 @@ public class PanelCitas extends JPanel {
             cargandoFiltros = true;
             cbConsultorio.removeAllItems();
             cbConsultorio.addItem(null);
-
-            for (Consultorio c : ConsultorioDAO.listarConsultorios()) {
-                cbConsultorio.addItem(c);
-            }
-
+            for (Consultorio c : ConsultorioDAO.listarConsultorios()) cbConsultorio.addItem(c);
             cbConsultorio.setSelectedIndex(0);
         } catch (Exception e) {
             Mensajes.error(this, "Error al cargar consultorios: " + e.getMessage());
@@ -217,84 +245,80 @@ public class PanelCitas extends JPanel {
         }
     }
 
-    // MOSTRAR CITAS CON FILTROS AUTOMATICOS
+    // MOSTRAR PACIENTES
+    private void mostrarPacientes() {
+        String texto = txtBuscar.getText().trim().toLowerCase();
+        String dni = tablaPacientes.getSelectedRow() == -1 ? null
+                : tablaPacientes.getValueAt(tablaPacientes.getSelectedRow(), 0).toString();
+
+        modeloPacientes.setRowCount(0);
+        for (Paciente p : pacientes) {
+            if (p.getDni().contains(texto) || p.getNombreCompleto().toLowerCase().contains(texto)) {
+                modeloPacientes.addRow(new Object[]{p.getDni(), p.getNombreCompleto()});
+            }
+        }
+
+        int fila = -1;
+        for (int i = 0; i < tablaPacientes.getRowCount(); i++) {
+            if (tablaPacientes.getValueAt(i, 0).equals(dni)) {
+                fila = i;
+                break;
+            }
+        }
+
+        if (fila == -1 && tablaPacientes.getRowCount() > 0) fila = 0;
+        if (fila != -1) tablaPacientes.setRowSelectionInterval(fila, fila);
+        else mostrarCitas();
+    }
+
+    // BUSCAR PACIENTE POR DNI
+    private Paciente buscarPaciente(String dni) {
+        for (Paciente p : pacientes) if (p.getDni().equals(dni)) return p;
+        return null;
+    }
+
+    // OBTENER PACIENTE SELECCIONADO
+    private Paciente obtenerPacienteSeleccionado() {
+        int fila = tablaPacientes.getSelectedRow();
+        if (fila == -1) return null;
+        return buscarPaciente(tablaPacientes.getValueAt(fila, 0).toString());
+    }
+
+    // MOSTRAR CITAS FILTRADAS
     private void mostrarCitas() {
         if (cargandoFiltros) return;
+        modeloCitas.setRowCount(0);
 
-        String texto = txtBuscar.getText().trim().toLowerCase();
-        String desde = txtDesde.getText().trim();
-        String hasta = txtHasta.getText().trim();
+        Paciente paciente = obtenerPacienteSeleccionado();
+        if (paciente == null) return;
+
         Consultorio consultorio = (Consultorio) cbConsultorio.getSelectedItem();
         String estado = (String) cbEstado.getSelectedItem();
 
-        LocalDate fechaDesde = null;
-        LocalDate fechaHasta = null;
+        for (Cita c : Cita.filtrarPorEstado(citas, estado)) {
+            if (c.getPaciente().getIdPaciente() != paciente.getIdPaciente()) continue;
+            if (c.getFecha().getMonthValue() != mes || c.getFecha().getYear() != anio) continue;
+            if (consultorio != null && c.getConsultorio().getIdConsultorio() != consultorio.getIdConsultorio()) continue;
 
-        try {
-            if (desde.matches("\\d{4}-\\d{2}-\\d{2}")) {
-                fechaDesde = LocalDate.parse(desde);
-            }
-            if (hasta.matches("\\d{4}-\\d{2}-\\d{2}")) {
-                fechaHasta = LocalDate.parse(hasta);
-            }
-        } catch (DateTimeParseException e) {
-            modelo.setRowCount(0);
-            return;
-        }
-
-        modelo.setRowCount(0);
-
-        if (fechaDesde != null && fechaHasta != null && fechaDesde.isAfter(fechaHasta)) {
-            return;
-        }
-        
-        List<Cita> filtradas = Cita.filtrarPorEstado(citas, estado);
-
-        for (Cita c : filtradas) {
-            String paciente = c.getPaciente().getNombreCompleto();
-            String medico = c.getMedico().getNombreCompleto();
-
-            boolean coincideTexto = paciente.toLowerCase().contains(texto)
-                    || medico.toLowerCase().contains(texto)
-                    || c.getPaciente().getDni().contains(texto)
-                    || c.getMedico().getDni().contains(texto);
-
-            boolean coincideDesde = fechaDesde == null || !c.getFecha().isBefore(fechaDesde);
-            boolean coincideHasta = fechaHasta == null || !c.getFecha().isAfter(fechaHasta);
-
-            boolean coincideConsultorio = consultorio == null
-                    || c.getConsultorio().getIdConsultorio() == consultorio.getIdConsultorio();
-
-            if (coincideTexto && coincideDesde && coincideHasta && coincideConsultorio) {
-                modelo.addRow(new Object[]{
-                    c.getIdCita(),
-                    paciente,
-                    medico,
-                    c.getFecha(),
-                    c.getHora(),
-                    c.getConsultorio().getNombre(),
-                    c.getEstado()
-                });
-            }
+            modeloCitas.addRow(new Object[]{
+                c.getIdCita(), c.getMedico().getNombreCompleto(),
+                c.getFecha(), c.getHora(), c.getConsultorio().getNombre(), c.getEstado()
+            });
         }
     }
 
     // OBTENER CITA SELECCIONADA
     private Cita obtenerCitaSeleccionada() {
-        int fila = tabla.getSelectedRow();
+        int fila = tablaCitas.getSelectedRow();
         if (fila == -1) return null;
-
-        int id = (int) tabla.getValueAt(fila, 0);
-        for (Cita c : citas) {
-            if (c.getIdCita() == id) return c;
-        }
+        int id = (int) tablaCitas.getValueAt(fila, 0);
+        for (Cita c : citas) if (c.getIdCita() == id) return c;
         return null;
     }
 
     // ABRIR FORMULARIO
     private void abrirFormulario(Cita cita) {
         FormularioCita formulario = new FormularioCita(SwingUtilities.getWindowAncestor(this), cita, pacientes, medicos);
-
         formulario.setVisible(true);
         if (formulario.isGuardado()) cargarCitas();
     }
@@ -307,17 +331,14 @@ public class PanelCitas extends JPanel {
     // EDITAR CITA
     private void editarCita() {
         Cita cita = obtenerCitaSeleccionada();
-
         if (cita == null) {
             Mensajes.advertencia(this, "Seleccione una cita para editar");
             return;
         }
-
         if (!cita.getEstado().equals("PROGRAMADA") && !cita.getEstado().equals("CONFIRMADA")) {
             Mensajes.advertencia(this, "Esta cita no se puede editar");
             return;
         }
-
         abrirFormulario(cita);
     }
 
@@ -327,7 +348,6 @@ public class PanelCitas extends JPanel {
         txtMotivo.setLineWrap(true);
         txtMotivo.setWrapStyleWord(true);
         txtMotivo.setFont(new Font("SansSerif", Font.PLAIN, 13));
-
         JScrollPane scroll = new JScrollPane(txtMotivo);
         scroll.setPreferredSize(new Dimension(400, 150));
 
@@ -335,38 +355,29 @@ public class PanelCitas extends JPanel {
         panel.add(new JLabel("Motivo de cancelacion:"), BorderLayout.NORTH);
         panel.add(scroll, BorderLayout.CENTER);
 
-        int opcion = JOptionPane.showConfirmDialog(
-            this, panel, "Cancelar cita",
-            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE
-        );
+        int opcion = JOptionPane.showConfirmDialog(this, panel, "Cancelar cita",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (opcion != JOptionPane.OK_OPTION) return null;
 
-        if (opcion == JOptionPane.OK_OPTION) {
-            String motivo = txtMotivo.getText().trim();
-
-            if (motivo.isEmpty()) {
-                Mensajes.advertencia(this, "Ingrese el motivo de cancelacion");
-                return null;
-            }
-
-            if (motivo.length() > 500) {
-                Mensajes.advertencia(this, "El motivo no puede superar 500 caracteres");
-                return null;
-            }
-
-            return motivo;
+        String motivo = txtMotivo.getText().trim();
+        if (motivo.isEmpty()) {
+            Mensajes.advertencia(this, "Ingrese el motivo de cancelacion");
+            return null;
         }
-        return null;
+        if (motivo.length() > 500) {
+            Mensajes.advertencia(this, "El motivo no puede superar 500 caracteres");
+            return null;
+        }
+        return motivo;
     }
 
     // CANCELAR CITA
     private void cancelarCita() {
         Cita cita = obtenerCitaSeleccionada();
-
         if (cita == null) {
             Mensajes.advertencia(this, "Seleccione una cita para cancelar");
             return;
         }
-
         if (!cita.getEstado().equals("PROGRAMADA") && !cita.getEstado().equals("CONFIRMADA")) {
             Mensajes.advertencia(this, "Solo se pueden cancelar citas programadas o confirmadas");
             return;
@@ -387,12 +398,10 @@ public class PanelCitas extends JPanel {
     // VER MOTIVO DE CANCELACION
     private void verMotivo() {
         Cita cita = obtenerCitaSeleccionada();
-
         if (cita == null) {
             Mensajes.advertencia(this, "Seleccione una cita");
             return;
         }
-
         if (!cita.getEstado().equals("CANCELADA")) {
             Mensajes.advertencia(this, "La cita no esta cancelada");
             return;
@@ -408,8 +417,7 @@ public class PanelCitas extends JPanel {
 
             JScrollPane scroll = new JScrollPane(txtMotivo);
             scroll.setPreferredSize(new Dimension(400, 150));
-
-            JOptionPane.showMessageDialog(this, scroll, "Motivo de cancelacion",JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, scroll, "Motivo de cancelacion", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
             Mensajes.error(this, "Error al consultar motivo: " + e.getMessage());
         }
