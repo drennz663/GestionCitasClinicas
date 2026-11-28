@@ -61,16 +61,7 @@ public class Medico extends Persona {
 	    );
 	}
 	
-	public void agregarEspecialidad(Especialidad especialidad) {
-
-		if (especialidad == null) {
-			throw new IllegalArgumentException("Especialidad obligatoria");
-		}
-
-		if (!especialidades.contains(especialidad)) {
-			especialidades.add(especialidad);
-		}
-	}
+	
 	@Override
 	public void mostrarInformacion() {
 		System.out.println("\n===== DATOS DEL MEDICO =====");
@@ -103,6 +94,9 @@ public class Medico extends Persona {
 
 	public boolean isActivo() {
 		return activo;
+	}
+	public void setActivo(boolean activo) {
+	    this.activo = activo;
 	}
 
 	public static void desactivar(List<Medico> medicos, List<Cita> citas,
@@ -266,6 +260,33 @@ public class Medico extends Persona {
 			}
 		}
 		return false;
+	}
+	public void quitarEspecialidad(Especialidad especialidad) {
+	    if (especialidad != null) {
+	        especialidades.remove(especialidad);
+	    }
+	}
+	public void limpiarEspecialidades() {
+	    especialidades.clear();
+	}
+	public boolean tieneEspecialidades() {
+	    return !especialidades.isEmpty();
+	}
+	public void agregarEspecialidad(Especialidad especialidad) {
+
+	    if (especialidad == null) {
+	        throw new IllegalArgumentException(
+	            "Especialidad obligatoria"
+	        );
+	    }
+
+	    for (Especialidad e : especialidades) {
+	        if (e.getIdEspecialidad() == especialidad.getIdEspecialidad()) {
+	            return;
+	        }
+	    }
+
+	    especialidades.add(especialidad);
 	}
 	
 	public static Medico obtenerMedicoPorDNI(List<Medico> medicos, String dni) {
