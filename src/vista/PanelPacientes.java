@@ -124,68 +124,71 @@ public class PanelPacientes extends JPanel {
 
     // MOSTRAR PACIENTES
     private void mostrarPacientes() {
-        List<Paciente> encontrados = Paciente.buscarPacientes(pacientes, txtBuscar.getText());
         modelo.setRowCount(0);
-
-        for (Paciente p : encontrados) {
+        for (Paciente p : Paciente.buscarPacientes(pacientes, txtBuscar.getText())) {
             modelo.addRow(new Object[]{
-                p.getIdPaciente(), p.getDni(), p.getNombres(),
-                p.getApellidoPaterno(), p.getApellidoMaterno(),
-                p.getFechaNacimiento(), p.getSexo(), p.getDireccion(),
-                p.getTelefono(), p.getCorreo(), p.getSeguro().getNombreSeguro()
+                p.getIdPaciente(), 
+                p.getDni(), 
+                p.getNombres(),
+                p.getApellidoPaterno(),
+                p.getApellidoMaterno(),
+                p.getFechaNacimiento(),
+                p.getSexo(), 
+                p.getDireccion(),
+                p.getTelefono(), 
+                p.getCorreo(), 
+                p.getSeguro().getNombreSeguro()
             });
         }
     }
-
+    
     // AGREGAR PACIENTE
     private void agregarPaciente() {
-        FormularioPaciente formulario = new FormularioPaciente(SwingUtilities.getWindowAncestor(this), null);
-        formulario.setVisible(true);
-        if (formulario.isGuardado()) cargarPacientes();
+        abrirFormulario(null);
     }
+    
 
     // EDITAR PACIENTE
     private void editarPaciente() {
-        int fila = tabla.getSelectedRow();
-
-        if (fila == -1) {
+        Paciente p = obtenerPacienteSeleccionado();
+        if (p == null) {
             Mensajes.advertencia(this, "Seleccione un paciente para editar");
             return;
         }
-
-        int id = (int) tabla.getValueAt(fila, 0);
-        Paciente seleccionado = null;
-
-        for (Paciente p : pacientes) {
-            if (p.getIdPaciente() == id) {
-                seleccionado = p;
-                break;
-            }
-        }
-
-        if (seleccionado == null) {
-            Mensajes.error(this, "Paciente no encontrado");
-            return;
-        }
-
-        FormularioPaciente formulario = new FormularioPaciente(SwingUtilities.getWindowAncestor(this), seleccionado);
-        formulario.setVisible(true);
-        if (formulario.isGuardado()) cargarPacientes();
+        abrirFormulario(p);
     }
 
     // ELIMINAR PACIENTE
     private void eliminarPaciente() {
-        int fila = tabla.getSelectedRow();
-
-        if (fila == -1) {
+        Paciente p = obtenerPacienteSeleccionado();
+        if (p == null) {
             Mensajes.advertencia(this, "Seleccione un paciente para eliminar");
             return;
         }
-
-        int id = (int) tabla.getValueAt(fila, 0);
-
-        if (Mensajes.confirmar(this, "¿Desea eliminar al paciente ID: " + id + "?")) {
-            Mensajes.informar(this, "Eliminacion pendiente de implementar");
+        if (Mensajes.confirmar(this, "¿Desea eliminar a " + p.getNombreCompleto() + "?")) {
+            try {
+                PacienteDAO.eliminar(p.getIdPaciente());
+                Mensajes.exito(this, "Paciente eliminado correctamente");
+                cargarPacientes();
+            } catch (Exception e) {
+                Mensajes.error(this, "Error al eliminar: " + e.getMessage());
+            }
         }
     }
+    
+    // OBTENER PACIENTE SELECCIONADO
+    private Paciente obtenerPacienteSeleccionado() {
+        int fila = tabla.getSelectedRow();
+        if (fila == -1) return null;
+
+        int id = (int) tabla.getValueAt(fila, 0);
+        return Paciente.obtenerPacientePorId(pacientes, id);
+    }
+
+    private void abrirFormulario(Paciente p) {
+        FormularioPaciente formulario = new FormularioPaciente(SwingUtilities.getWindowAncestor(this), p);
+        formulario.setVisible(true);
+        if (formulario.isGuardado()) cargarPacientes();
+    }
+
 }

@@ -7,7 +7,7 @@ import java.sql.SQLException;
 
 public class Conexion {
 
- /*   private static final String URL =
+   private static final String URL =
             "jdbc:sqlserver://localhost:1433;"
             + "databaseName=ClinicaDB;"
             + "encrypt=true;"
@@ -18,7 +18,7 @@ public class Conexion {
 
     public static Connection conectar() throws SQLException {
         return DriverManager.getConnection(URL, USUARIO, CLAVE);
-    }*/
+    }
 
 //    private static final String URL =
 //            "jdbc:sqlserver://localhost:1435;"
@@ -28,7 +28,7 @@ public class Conexion {
 //            + "integratedSecurity=true;";
 
 
-    private static final String URL =
+   /* private static final String URL =
             "jdbc:sqlserver://localhost\\SQLEXPRESS;"
                     + "databaseName=ClinicaDB;"
                     + "encrypt=true;"
@@ -38,5 +38,5 @@ public class Conexion {
 
     public static Connection conectar() throws SQLException {
         return DriverManager.getConnection(URL);
-    }
+    }*/
 }
