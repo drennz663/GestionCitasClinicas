@@ -41,17 +41,13 @@ public class VentanaPrincipal extends JFrame {
         pestanas.setFont(new Font("SansSerif", Font.BOLD, 13));
         pestanas.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
 
-        JTabbedPane gestionConsultorios = new JTabbedPane();
-        //gestionConsultorios.addTab("Consultorios", crearPanel("Gestion de Consultorios"));
-        //gestionConsultorios.addTab("Horarios", crearPanel("Gestion de Horarios"));
-        //gestionConsultorios.addTab("Turnos", crearPanel("Gestion de Turnos"));
 
         pestanas.addTab("Inicio", Iconos.cargar("house"), crearInicio());
         pestanas.addTab("Pacientes", Iconos.cargar("users"), new PanelPacientes());
         pestanas.addTab("Medicos", Iconos.cargar("stethoscope"), new PanelMedicos());
         pestanas.addTab("Citas", Iconos.cargar("calendar-check"), new PanelCitas());
         pestanas.addTab("Diagnosticos", Iconos.cargar("clipboard-plus"), new PanelDiagnosticos());
-        //pestanas.addTab("Consultorios", Iconos.cargar("building-2"), gestionConsultorios);
+        pestanas.addTab("Consultorios", Iconos.cargar("building-2"), new PanelConsultorios());
        //pestanas.addTab("Atenciones", Iconos.cargar("clipboard-plus"), crearPanel("Gestion de Atenciones"));
         pestanas.addTab("Historial", Iconos.cargar("file-heart"), new PanelHistorial());
         //pestanas.addTab("Recetas", Iconos.cargar("pill"), crearPanel("Gestion de Recetas"));

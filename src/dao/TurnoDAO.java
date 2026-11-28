@@ -47,4 +47,41 @@ public class TurnoDAO {
         }
         return turnos;
     }
+    
+    public static int generar(Horario horario, LocalDate fecha, int minutos) throws SQLException {
+        try (Connection cn = Conexion.conectar();
+             CallableStatement cs = cn.prepareCall("{call USP_GenerarTurnos(?,?,?)}")) {
+            cs.setInt(1, horario.getIdHorario());
+            cs.setDate(2, java.sql.Date.valueOf(fecha));
+            cs.setInt(3, minutos);
+
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? rs.getInt("Generados") : 0;
+            }
+        }
+    }
+    
+    public static List<Turno> listarPorHorario(Horario horario) throws SQLException {
+        List<Turno> lista = new ArrayList<>();
+
+        try (Connection cn = Conexion.conectar();
+             CallableStatement cs = cn.prepareCall("{call USP_ListarTurnosHorario(?)}")) {
+            cs.setInt(1, horario.getIdHorario());
+
+            try (ResultSet rs = cs.executeQuery()) {
+                while (rs.next()) {
+                    Turno t = new Turno(
+                        horario,
+                        rs.getDate("Fecha").toLocalDate(),
+                        rs.getTime("HoraInicio").toLocalTime(),
+                        rs.getTime("HoraFin").toLocalTime(),
+                        rs.getString("Estado")
+                    );
+                    t.setIdTurno(rs.getInt("IdTurno"));
+                    lista.add(t);
+                }
+            }
+        }
+        return lista;
+    }
 }
