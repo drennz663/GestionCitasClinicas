@@ -94,4 +94,34 @@ public class MedicamentoDAO {
         }
     }
 
+    public List<Medicamento> buscarMedicamentos(String descripcion) {
+        
+        List<Medicamento> medicamentos = new ArrayList<>();
+
+        String sql = """
+            SELECT IdMedicamento, Descripcion
+            FROM MEDICAMENTO
+            WHERE Descripcion LIKE ?
+            ORDER BY Descripcion
+            """;
+        try (Connection con = Conexion.conectar();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+            String filtro = descripcion == null ? "" : descripcion.trim();
+            ps.setString(1, "%" + filtro + "%");
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) { 
+                    Medicamento medicamento = new Medicamento(rs.getString("Descripcion"));
+                    medicamento.setIdMedicamento(rs.getInt("IdMedicamento"));
+                    medicamentos.add(medicamento); 
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return medicamentos;
+    }
+
 }

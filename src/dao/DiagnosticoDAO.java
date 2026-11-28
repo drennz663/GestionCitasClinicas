@@ -94,4 +94,19 @@ public class DiagnosticoDAO {
         d.setIdDiagnostico(rs.getInt("IdDiagnostico"));
         return d;
     }
+    
+    // Método para modificar un diagnóstico existente
+    public static boolean modificar(Diagnostico d) throws SQLException { 
+    
+        try (Connection cn = Conexion.conectar();
+            CallableStatement cs = cn.prepareCall("{call USP_ModificarDiagnostico(?,?,?)}")) {
+
+            cs.setString(1, d.getDescripcion()); 
+            cs.setString(2, d.getTipoDiagnostico()); 
+            cs.setInt(3, d.getIdDiagnostico()); 
+
+            int filas = cs.executeUpdate();
+            return filas > 0;
+        }
+   }
 }
