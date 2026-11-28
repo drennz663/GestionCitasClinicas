@@ -25,6 +25,10 @@ public abstract class Persona implements Consultable{
         setSexo(sexo);
     }
 
+    public Persona(){
+
+    }
+
     public String getDni() {
         return dni;
     }

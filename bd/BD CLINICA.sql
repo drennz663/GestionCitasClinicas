@@ -702,4 +702,3 @@ BEGIN
     WHERE IdCita = @IdCita;
 END
 GO
---yrd

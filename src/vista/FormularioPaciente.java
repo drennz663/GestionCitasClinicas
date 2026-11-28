@@ -173,7 +173,7 @@ public class FormularioPaciente extends JDialog {
                 datos.setIdPaciente(paciente.getIdPaciente());
                 PacienteDAO.modificar(datos);
             }
-
+            
             guardado = true;
             Mensajes.exito(this, paciente == null ? "Paciente registrado correctamente" : "Paciente actualizado correctamente");
             dispose();
