@@ -41,4 +41,49 @@ public class PacienteDAO {
         }
         return pacientes;
     }
+    
+    public static void registrar(Paciente p) throws SQLException {
+        try (Connection cn = Conexion.conectar();
+             CallableStatement cs = cn.prepareCall("{call USP_RegistrarPaciente(?,?,?,?,?,?,?,?,?,?)}")) {
+
+            cs.setString(1, p.getDni());
+            cs.setString(2, p.getNombres());
+            cs.setString(3, p.getApellidoPaterno());
+            cs.setString(4, p.getApellidoMaterno());
+            cs.setDate(5, java.sql.Date.valueOf(p.getFechaNacimiento()));
+            cs.setString(6, p.getSexo());
+            cs.setString(7, p.getDireccion());
+            cs.setString(8, p.getTelefono());
+            cs.setString(9, p.getCorreo());
+            cs.setInt(10, p.getSeguro().getIdSeguro());
+            cs.execute();
+        }
+    }
+    
+    public static void modificar(Paciente p) throws SQLException {
+        try (Connection cn = Conexion.conectar();
+             CallableStatement cs = cn.prepareCall("{call USP_ModificarPaciente(?,?,?,?,?,?,?,?,?,?)}")) {
+
+            cs.setInt(1, p.getIdPaciente());
+            cs.setString(2, p.getNombres());
+            cs.setString(3, p.getApellidoPaterno());
+            cs.setString(4, p.getApellidoMaterno());
+            cs.setDate(5, java.sql.Date.valueOf(p.getFechaNacimiento()));
+            cs.setString(6, p.getSexo());
+            cs.setString(7, p.getDireccion());
+            cs.setString(8, p.getTelefono());
+            cs.setString(9, p.getCorreo());
+            cs.setInt(10, p.getSeguro().getIdSeguro());
+            cs.execute();
+        }
+    }
+    
+    public static void eliminar(int idPaciente) throws SQLException {
+        try (Connection cn = Conexion.conectar();
+             CallableStatement cs = cn.prepareCall("{call USP_EliminarPaciente(?)}")) {
+
+            cs.setInt(1, idPaciente);
+            cs.execute();
+        }
+    }
 }
