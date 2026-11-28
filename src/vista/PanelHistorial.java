@@ -1,6 +1,9 @@
 package vista;
 
+import dao.DiagnosticoDAO;
 import dao.HistorialDAO;
+import dao.RecetaDAO;
+import modelo.Diagnostico;
 import modelo.HistorialClinico;
 import modelo.Medico;
 import modelo.Paciente;
@@ -23,6 +26,7 @@ public class PanelHistorial extends JPanel {
     private DefaultTableModel modelo;
     private JTable tabla;
     private List<HistorialClinico> hc = new ArrayList<>();
+    private JTextField txtDni = new JTextField(10);
 
     private JTextField txtBuscar = new JTextField(25) {
         private static final long serialVersionUID = 1L;
@@ -56,6 +60,14 @@ public class PanelHistorial extends JPanel {
 
         txtBuscar.setPreferredSize(new Dimension(280, 28));
         buscador.add(txtBuscar);
+        JButton btnRecetas = new JButton("Recetas");
+        JButton btnResumen = new JButton("Resumen atencion");
+        buscador.add(new JLabel("   DNI: "));
+        buscador.add(txtDni);
+        buscador.add(btnRecetas);
+        buscador.add(btnResumen);
+        btnRecetas.addActionListener(e -> consultarRecetas());
+        btnResumen.addActionListener(e -> consultarResumen());
 
         // BOTONES
         JButton btnAgregar = new JButton(
@@ -141,6 +153,66 @@ public class PanelHistorial extends JPanel {
         );
         cargarHistorial();
     }
+
+    private void consultarRecetas() {
+        String dni = txtDni.getText().trim();
+        try {
+            List<String> recetas = RecetaDAO.listarPorDni(dni);
+            if (recetas.isEmpty()) {
+                Mensajes.informar(this, "No hay recetas para el DNI " + dni);
+                return;
+            }
+            mostrar("Recetas del paciente", String.join("\n", recetas));
+        } catch (SQLException e) {
+            Mensajes.error(this, "Error al consultar recetas: " + e.getMessage());
+        }
+    }
+    private void consultarResumen() {
+        String dni = txtDni.getText().trim();
+        try {
+            StringBuilder texto = new StringBuilder();
+            for (DiagnosticoDAO.AtencionResumen a : DiagnosticoDAO.listarAtenciones()) {
+                if (!a.dni().equals(dni)) {
+                    continue;
+                }
+                texto.append("Paciente: ").append(a.paciente()).append("\n");
+                texto.append("Motivo: ").append(a.motivo()).append("\n");
+                texto.append("Diagnosticos:\n");
+                for (Diagnostico d : DiagnosticoDAO.listarPorAtencion(a.idAtencion())) {
+                    texto.append("  - ").append(d.getDescripcion()).append("\n");
+                }
+                texto.append("Medicamentos:\n");
+                for (String m : RecetaDAO.listarPorAtencion(a.idAtencion())) {
+                    texto.append("  - ").append(m).append("\n");
+                }
+                texto.append("\n");
+            }
+            if (texto.length() == 0) {
+                Mensajes.informar(this, "No hay atenciones para el DNI " + dni);
+                return;
+            }
+            mostrar("Resumen de atencion", texto.toString());
+        } catch (SQLException e) {
+            Mensajes.error(this, "Error al consultar el resumen: " + e.getMessage());
+        }
+    }
+
+    private void mostrar(String titulo, String texto) {
+        JTextArea area = new JTextArea(texto);
+        area.setEditable(false);
+        JScrollPane scroll = new JScrollPane(area);
+        scroll.setPreferredSize(new Dimension(650, 300));
+        JOptionPane.showMessageDialog(this, scroll, titulo, JOptionPane.PLAIN_MESSAGE);
+    }
+
+
+
+
+
+
+
+
+
 
     private void cargarHistorial() {
         try {
