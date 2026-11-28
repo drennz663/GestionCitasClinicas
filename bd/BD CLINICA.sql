@@ -1,10 +1,11 @@
-
-
 USE master;
 GO
 
+
 CREATE DATABASE ClinicaDB;
 GO
+
+
 
 USE ClinicaDB;
 GO
@@ -399,3 +400,15 @@ BEGIN
     ORDER BY m.IdMedico;
 END;
 GO
+
+CREATE OR ALTER PROCEDURE USP_ListarHistorial
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT h.IdHistorial,p.Nombres,h.FechaCreacion,h.Antecedentes,h.TipoSangre FROM HISTORIAL_CLINICO h INNER JOIN PACIENTE p ON h.IdPaciente = p.IdPaciente
+    ORDER BY h.IdHistorial;
+END;
+GO
+        
+USP_listarHistorial;
