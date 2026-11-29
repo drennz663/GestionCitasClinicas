@@ -4,8 +4,11 @@ package app;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
+import dao.DiagnosticoDAO;
+import dao.MedicamentoDAO;
 import modelo.Atencion;
 import modelo.Cita;
 import modelo.Consultorio;
@@ -21,6 +24,7 @@ import modelo.Receta;
 import modelo.Seguro;
 import modelo.Turno;
 
+import java.sql.SQLException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -578,6 +582,7 @@ public class Principal2 {
             System.out.println("\n=== GESTION DE DIAGNOSTICOS ===");
             System.out.println("1. Registrar diagnostico");
             System.out.println("2. Listar diagnosticos");
+            System.out.println("3. Modificar diagnostico");
             System.out.println("0. Volver");
 
             opcion = leerEntero("Opcion: ");
@@ -589,6 +594,11 @@ public class Principal2 {
                 case 2:
                     // listarDiagnosticos();
                     break;
+
+                case 3:
+                    modificarDiagnostico();
+                    break;
+
                 case 0:
                     break;
                 default:
@@ -606,6 +616,7 @@ public class Principal2 {
             System.out.println("\n=== GESTION DE MEDICAMENTOS ===");
             System.out.println("1. Registrar medicamento");
             System.out.println("2. Listar medicamentos");
+            System.out.println("3. Buscar medicamento por descripción");
             System.out.println("0. Volver");
 
             opcion = leerEntero("Opcion: ");
@@ -617,6 +628,10 @@ public class Principal2 {
                 case 2:
                     // listarMedicamentos();
                     break;
+                case 3:
+                    buscarMedicamentoPorDescripcion() ;
+                    break;  
+
                 case 0:
                     break;
                 default:
@@ -625,6 +640,7 @@ public class Principal2 {
 
         } while (opcion != 0);
     }
+    
 
     // GESTION DE RECETAS
     public static void gestionRecetas() {
@@ -989,6 +1005,50 @@ public class Principal2 {
             System.out.println("Error al procesar la cancelación: " + e.getMessage());
         }
     }
+    
+    //RF 39 - Buscar medicamentos por descripción:
+    private static void buscarMedicamentoPorDescripcion() {
+        System.out.print("Ingrese descripcion: ");
+        String descripcion = sc.nextLine(); //Scanner de mi clase(medicamentosDAO)
+
+        MedicamentoDAO dao = new MedicamentoDAO();
+        List<Medicamento> resultados = dao.buscarMedicamentos(descripcion);
+
+        if (resultados.isEmpty()) {
+            System.out.println("No se encontraron medicamentos.");
+            return;
+        }
+
+        for (int i = 0; i < resultados.size(); i++) {
+            Medicamento m = resultados.get(i);
+            System.out.println(m.getIdMedicamento() + " - " + m.getDescripcion());
+        }
     }
+
+    // REQ-RF31: Modificar diagnostico
+    private static void modificarDiagnostico() {
+        try {
+            int id = leerEntero("Ingrese ID del diagnostico: ");
+            System.out.print("Nueva descripcion: ");
+            String descripcion = sc.nextLine();
+            System.out.print("Nuevo tipo de diagnostico: ");
+            String tipo = sc.nextLine();
+
+            Diagnostico d = new Diagnostico(descripcion, tipo); 
+            d.setIdDiagnostico(id); 
+
+            boolean actualizado = DiagnosticoDAO.modificar(d);
+            if (actualizado) {
+                System.out.println("Diagnostico modificado correctamente.");
+            } else {
+                System.out.println("No se encontro un diagnostico con ese ID.");
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al modificar diagnostico: " + e.getMessage());
+        }
+    }
+
+
+}
     
 
