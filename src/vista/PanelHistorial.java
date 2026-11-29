@@ -5,12 +5,9 @@ import dao.HistorialDAO;
 import dao.RecetaDAO;
 import modelo.Diagnostico;
 import modelo.HistorialClinico;
-import modelo.Medico;
-import modelo.Paciente;
 import util.Iconos;
 import util.Mensajes;
 import util.Tablas;
-import dao.HistorialDAO;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
