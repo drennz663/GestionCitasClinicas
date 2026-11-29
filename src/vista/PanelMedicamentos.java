@@ -52,8 +52,8 @@ public class PanelMedicamentos extends JPanel {
         panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
         txtBuscar.setPreferredSize(new Dimension(380, 30));
 
-        JButton btnBuscar = new JButton("Buscar", Iconos.cargar("pill"));
-        JButton btnLimpiar = new JButton("Limpiar", Iconos.cargar("refresh-cw"));
+        JButton btnBuscar = new JButton("Buscar", Iconos.cargar("search"));
+        JButton btnLimpiar = new JButton("Limpiar", Iconos.cargar("eraser"));
 
         JPanel filtro = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         filtro.add(util.Formularios.campo("Descripcion", txtBuscar));

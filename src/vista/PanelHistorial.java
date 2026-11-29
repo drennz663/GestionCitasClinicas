@@ -57,8 +57,8 @@ public class PanelHistorial extends JPanel {
 
         txtBuscar.setPreferredSize(new Dimension(280, 28));
         buscador.add(txtBuscar);
-        JButton btnRecetas = new JButton("Recetas");
-        JButton btnResumen = new JButton("Resumen atencion");
+        JButton btnRecetas = new JButton("Recetas", Iconos.cargar("pill"));
+        JButton btnResumen = new JButton("Resumen atencion", Iconos.cargar("file-text"));
         buscador.add(new JLabel("   DNI: "));
         buscador.add(txtDni);
         buscador.add(btnRecetas);

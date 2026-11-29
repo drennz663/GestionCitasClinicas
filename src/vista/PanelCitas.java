@@ -465,7 +465,7 @@ public class PanelCitas extends JPanel {
 		if (estado.equals("PROGRAMADA") || estado.equals("CONFIRMADA")) {
 			botonAccion(panel, "pencil", "Editar", () -> editarCita());
 			botonAccion(panel, "stethoscope", "Atender", () -> atenderCita());
-			botonAccion(panel, "x", "Cancelar", () -> cancelarCita());
+			botonAccion(panel, "circle-x", "Cancelar", () -> cancelarCita());
 			if (LocalDateTime.of(cita.getFecha(), cita.getTurno().getHoraFin()).isBefore(LocalDateTime.now()))
 				botonAccion(panel, "user-x", "No asistio", () -> marcarNoAsistio());
 		} else if (estado.equals("CANCELADA")) {

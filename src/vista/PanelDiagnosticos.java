@@ -60,7 +60,7 @@ public class PanelDiagnosticos extends JPanel {
         txtDescripcion.setPreferredSize(new Dimension(380, 30));
         cboTipo.setPreferredSize(new Dimension(150, 30));
 
-        JButton btnGuardar = new JButton("Guardar", Iconos.cargar("plus"));
+        JButton btnGuardar = new JButton("Guardar", Iconos.cargar("save"));
         JButton btnRecargar = new JButton(Iconos.cargar("refresh-cw"));
         JButton btnModificar = new JButton("Modificar", Iconos.cargar("pencil"));
         btnRecargar.setToolTipText("Recargar catalogo de diagnosticos");

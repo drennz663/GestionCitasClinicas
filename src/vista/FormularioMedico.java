@@ -1,6 +1,8 @@
 
 package vista;
 
+import util.Iconos;
+
 import java.awt.*;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -39,6 +41,7 @@ public class FormularioMedico extends JDialog {
     public FormularioMedico(Window propietario, Medico medico) {
 
         super(propietario, ModalityType.APPLICATION_MODAL);
+        Iconos.configurarVentana(this, "medico");
 
         this.medicoEditar = medico;
 
@@ -179,10 +182,11 @@ public class FormularioMedico extends JDialog {
         JButton btnGuardar = new JButton(
             medicoEditar == null
                 ? "Registrar"
-                : "Guardar cambios"
+                : "Guardar cambios",
+            Iconos.cargar("save")
         );
 
-        JButton btnCancelar = new JButton("Cancelar");
+        JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
 
         btnGuardar.addActionListener(e -> guardarMedico());
 

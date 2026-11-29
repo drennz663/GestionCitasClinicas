@@ -2,7 +2,6 @@
 package vista;
 
 import java.awt.*;
-import java.net.URL;
 import javax.swing.*;
 import util.Iconos;
 
@@ -13,7 +12,8 @@ public class VentanaPrincipal extends JFrame {
 
     public VentanaPrincipal() {
         setTitle("Sistema de Gestion Clinica");
-        setSize(1200, 700);
+        Iconos.configurarVentana(this, "clinica");
+        setSize(1500, 850);
         setMinimumSize(new Dimension(850, 550));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -42,47 +42,17 @@ public class VentanaPrincipal extends JFrame {
         pestanas.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
 
 
-        pestanas.addTab("Inicio", Iconos.cargar("house"), crearInicio());
+        pestanas.addTab("Inicio", Iconos.cargar("house"), new PanelInicio());
         pestanas.addTab("Pacientes", Iconos.cargar("users"), new PanelPacientes());
         pestanas.addTab("Medicos", Iconos.cargar("stethoscope"), new PanelMedicos());
         pestanas.addTab("Citas", Iconos.cargar("calendar-check"), new PanelCitas());
         pestanas.addTab("Diagnosticos", Iconos.cargar("clipboard-plus"), new PanelDiagnosticos());
         pestanas.addTab("Consultorios", Iconos.cargar("building-2"), new PanelConsultorios());
         pestanas.addTab("Historial", Iconos.cargar("file-heart"), new PanelHistorial());
-        //pestanas.addTab("Recetas", Iconos.cargar("pill"), crearPanel("Gestion de Recetas"));
 
         add(pestanas, BorderLayout.CENTER);
     }
 
-    // PANTALLA DE INICIO CON IMAGEN
-    private JPanel crearInicio() {
-        JPanel panel = new JPanel(new BorderLayout()) {
-            private static final long serialVersionUID = 1L;
-            private URL ruta = getClass().getResource("/recursos/imagenes/fondo_clinica.jpg");
-            private Image imagen = ruta != null ? new ImageIcon(ruta).getImage() : null;
 
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                if (imagen != null) {
-                    g.drawImage(imagen, 0, 0, getWidth(), getHeight(), this);
-                } else {
-                    g.setColor(new Color(235, 246, 252));
-                    g.fillRect(0, 0, getWidth(), getHeight());
-                }
-            }
-        };
-
-        JLabel bienvenida = new JLabel("BIENVENIDO AL SISTEMA CLINICO", SwingConstants.CENTER);
-        bienvenida.setFont(new Font("SansSerif", Font.BOLD, 30));
-        bienvenida.setForeground(azul);
-
-        JPanel superior = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 30));
-        superior.setOpaque(false);
-        superior.add(bienvenida);
-
-        panel.add(superior, BorderLayout.NORTH);
-        return panel;
-    }
 
 }
