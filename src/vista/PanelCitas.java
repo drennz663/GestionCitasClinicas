@@ -515,29 +515,39 @@ public class PanelCitas extends JPanel {
         }
     }
 
-    private void verAtencion() {
-        Cita cita = obtenerCitaSeleccionada();
-        if (cita == null)
-            return;
-        try {
-            modelo.Atencion a = dao.AtencionDAO.obtenerPorCita(cita);
-            if (a == null) {
-                Mensajes.advertencia(this, "No existe atencion registrada");
-                return;
-            }
-            StringBuilder texto = new StringBuilder(
-                    "Fecha: " + a.getFechaAtencion() + "\nMotivo: " + a.getMotivo() + "\n\nDiagnosticos:");
-            for (modelo.Diagnostico d : dao.DiagnosticoDAO.listarPorAtencion(a.getIdAtencion()))
-                texto.append("\n- ").append(d.getDescripcion());
-            JTextArea area = new JTextArea(texto.toString(), 12, 42);
-            area.setEditable(false);
-            area.setLineWrap(true);
-            area.setWrapStyleWord(true);
-            JOptionPane.showMessageDialog(this, new JScrollPane(area), "Atencion medica",
-                    JOptionPane.INFORMATION_MESSAGE);
-        } catch (Exception e) {
-            Mensajes.error(this, "Error al consultar: " + e.getMessage());
-        }
-    }
+	private void verAtencion() {
+		Cita cita = obtenerCitaSeleccionada();
+		if (cita == null)
+			return;
+		try {
+			modelo.Atencion a = dao.AtencionDAO.obtenerPorCita(cita);
+			if (a == null) {
+				Mensajes.advertencia(this, "No existe atencion registrada");
+				return;
+			}
+			StringBuilder texto = new StringBuilder(
+					"Fecha: " + a.getFechaAtencion() + "\nMotivo: " + a.getMotivo() + "\n\nDiagnosticos:");
+			for (modelo.Diagnostico d : dao.DiagnosticoDAO.listarPorAtencion(a.getIdAtencion()))
+				texto.append("\n- ").append(d.getDescripcion());
 
+			// RF-34: receta de la atencion
+			texto.append("\n\nReceta medica:");
+			List<String> medicamentos = dao.RecetaDAO.listarPorAtencion(a.getIdAtencion());
+			if (medicamentos.isEmpty()) {
+				texto.append("\n- Sin receta");
+			} else {
+				for (String linea : medicamentos)
+					texto.append("\n- ").append(linea);
+			}
+
+			JTextArea area = new JTextArea(texto.toString(), 12, 42);
+			area.setEditable(false);
+			area.setLineWrap(true);
+			area.setWrapStyleWord(true);
+			JOptionPane.showMessageDialog(this, new JScrollPane(area), "Atencion medica",
+					JOptionPane.INFORMATION_MESSAGE);
+		} catch (Exception e) {
+			Mensajes.error(this, "Error al consultar: " + e.getMessage());
+		}
+	}
 }
