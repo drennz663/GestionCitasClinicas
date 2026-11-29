@@ -516,6 +516,17 @@ public class PanelCitas extends JPanel {
 					"Fecha: " + a.getFechaAtencion() + "\nMotivo: " + a.getMotivo() + "\n\nDiagnosticos:");
 			for (modelo.Diagnostico d : dao.DiagnosticoDAO.listarPorAtencion(a.getIdAtencion()))
 				texto.append("\n- ").append(d.getDescripcion());
+
+			// RF-34: receta de la atencion
+			texto.append("\n\nReceta medica:");
+			List<String> medicamentos = dao.RecetaDAO.listarPorAtencion(a.getIdAtencion());
+			if (medicamentos.isEmpty()) {
+				texto.append("\n- Sin receta");
+			} else {
+				for (String linea : medicamentos)
+					texto.append("\n- ").append(linea);
+			}
+
 			JTextArea area = new JTextArea(texto.toString(), 12, 42);
 			area.setEditable(false);
 			area.setLineWrap(true);
@@ -526,5 +537,4 @@ public class PanelCitas extends JPanel {
 			Mensajes.error(this, "Error al consultar: " + e.getMessage());
 		}
 	}
-
 }

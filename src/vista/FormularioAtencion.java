@@ -1,10 +1,11 @@
-
 package vista;
 
 import util.Iconos;
 
 import java.awt.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
@@ -35,7 +36,7 @@ public class FormularioAtencion extends JDialog {
     private JSpinner spDuracion = new JSpinner(new SpinnerNumberModel(1, 1, 365, 1));
 
     private DefaultTableModel modeloReceta = new DefaultTableModel(
-        new String[]{"Medicamento", "Dosis", "Frecuencia", "Duracion"}, 0
+            new String[]{"Medicamento", "Dosis", "Frecuencia", "Duracion"}, 0
     ) {
         private static final long serialVersionUID = 1L;
 
@@ -45,7 +46,23 @@ public class FormularioAtencion extends JDialog {
     };
 
     private JTable tablaReceta = new JTable(modeloReceta);
-    private Receta receta;
+
+    // Medicamentos agregados (la Receta y los detalles se arman al guardar)
+    private static class ItemReceta {
+        Medicamento medicamento;
+        String dosis;
+        String frecuencia;
+        int duracion;
+
+        ItemReceta(Medicamento medicamento, String dosis, String frecuencia, int duracion) {
+            this.medicamento = medicamento;
+            this.dosis = dosis;
+            this.frecuencia = frecuencia;
+            this.duracion = duracion;
+        }
+    }
+
+    private List<ItemReceta> items = new ArrayList<>();
 
     public FormularioAtencion(Window padre, Cita cita) {
 
@@ -60,11 +77,10 @@ public class FormularioAtencion extends JDialog {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout());
 
-     // ENCABEZADO Y DATOS DE LA CITA
+        // ENCABEZADO Y DATOS DE LA CITA
         JPanel encabezado = new JPanel(new BorderLayout());
         encabezado.setBorder(BorderFactory.createEmptyBorder(20, 25, 15, 25));
 
-        // TITULO IGUAL QUE FORMULARIO PACIENTE
         JPanel panelTitulo = new JPanel(new GridLayout(2, 1, 5, 5));
 
         JLabel titulo = new JLabel("Registrar atencion medica");
@@ -75,7 +91,6 @@ public class FormularioAtencion extends JDialog {
         panelTitulo.add(titulo);
         panelTitulo.add(descripcion);
 
-        // DATOS DE LA CITA
         JTextField txtPaciente = new JTextField(cita.getPaciente().getNombreCompleto());
         JTextField txtMedico = new JTextField(cita.getMedico().getNombreCompleto());
         JTextField txtFecha = new JTextField(cita.getFecha().toString());
@@ -97,6 +112,7 @@ public class FormularioAtencion extends JDialog {
         encabezado.add(datos, BorderLayout.CENTER);
 
         add(encabezado, BorderLayout.NORTH);
+
         // PESTAÑAS
         JTabbedPane pestanas = new JTabbedPane();
 
@@ -162,7 +178,7 @@ public class FormularioAtencion extends JDialog {
 
         cbDiagnostico.setRenderer((lista, valor, i, sel, foco) -> {
             JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                .getListCellRendererComponent(lista, valor, i, sel, foco);
+                    .getListCellRendererComponent(lista, valor, i, sel, foco);
 
             if (valor != null)
                 lbl.setText(valor.getDescripcion() + " - " + valor.getTipoDiagnostico());
@@ -172,7 +188,7 @@ public class FormularioAtencion extends JDialog {
 
         listaDiagnosticos.setCellRenderer((lista, valor, i, sel, foco) -> {
             JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                .getListCellRendererComponent(lista, valor, i, sel, foco);
+                    .getListCellRendererComponent(lista, valor, i, sel, foco);
 
             if (valor != null)
                 lbl.setText(valor.getDescripcion() + " - " + valor.getTipoDiagnostico());
@@ -237,7 +253,7 @@ public class FormularioAtencion extends JDialog {
         return contenido;
     }
 
-    // PESTAÑA RECETA MEDICA
+    // PESTAÑA RECETA MEDICA (RF-34)
     private JPanel crearReceta() {
 
         JPanel contenido = new JPanel(new BorderLayout(10, 10));
@@ -245,7 +261,7 @@ public class FormularioAtencion extends JDialog {
 
         cbMedicamento.setRenderer((lista, valor, i, sel, foco) -> {
             JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                .getListCellRendererComponent(lista, valor, i, sel, foco);
+                    .getListCellRendererComponent(lista, valor, i, sel, foco);
 
             if (valor != null)
                 lbl.setText(valor.getDescripcion());
@@ -257,13 +273,13 @@ public class FormularioAtencion extends JDialog {
         JPanel filas = new JPanel(new GridLayout(2, 1, 0, 5));
 
         filas.add(Formularios.fila(
-            "Medicamento", cbMedicamento,
-            "Duracion (dias)", spDuracion
+                "Medicamento", cbMedicamento,
+                "Duracion (dias)", spDuracion
         ));
 
         filas.add(Formularios.fila(
-            "Dosis", txtDosis,
-            "Frecuencia", txtFrecuencia
+                "Dosis", txtDosis,
+                "Frecuencia", txtFrecuencia
         ));
 
         campos.add(filas, BorderLayout.CENTER);
@@ -281,6 +297,7 @@ public class FormularioAtencion extends JDialog {
         JButton btnAgregar = new JButton("Agregar medicamento", Iconos.cargar("pill"));
         JButton btnQuitar = new JButton("Quitar", Iconos.cargar("minus"));
 
+
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
         botones.add(btnAgregar);
         botones.add(btnQuitar);
@@ -289,14 +306,13 @@ public class FormularioAtencion extends JDialog {
         contenido.add(centro, BorderLayout.CENTER);
         contenido.add(botones, BorderLayout.SOUTH);
 
-        //btnAgregar.addActionListener(e -> agregarMedicamento());
+        btnAgregar.addActionListener(e -> agregarMedicamento());
 
         btnQuitar.addActionListener(e -> {
             int fila = tablaReceta.getSelectedRow();
 
-            if (fila >= 0 && receta != null) {
-                DetalleReceta detalle = receta.getDetalles().get(fila);
-                receta.quitarDetalle(detalle);
+            if (fila >= 0) {
+                items.remove(fila);
                 modeloReceta.removeRow(fila);
             }
         });
@@ -304,7 +320,42 @@ public class FormularioAtencion extends JDialog {
         return contenido;
     }
 
+    private void agregarMedicamento() {
 
+        Medicamento m = (Medicamento) cbMedicamento.getSelectedItem();
+        String dosis = txtDosis.getText().trim();
+        String frecuencia = txtFrecuencia.getText().trim();
+        int duracion = (int) spDuracion.getValue();
+
+        if (m == null) {
+            Mensajes.advertencia(this, "Seleccione un medicamento");
+            return;
+        }
+
+        if (dosis.isEmpty() || dosis.length() > 100
+                || frecuencia.isEmpty() || frecuencia.length() > 100) {
+            Mensajes.advertencia(this, "Ingrese dosis y frecuencia (maximo 100 caracteres)");
+            return;
+        }
+
+        for (ItemReceta it : items) {
+            if (it.medicamento.getIdMedicamento() == m.getIdMedicamento()) {
+                Mensajes.advertencia(this, "El medicamento ya fue agregado");
+                return;
+            }
+        }
+
+
+        items.add(new ItemReceta(m, dosis, frecuencia, duracion));
+
+        modeloReceta.addRow(new Object[]{
+                m.getDescripcion(), dosis, frecuencia, duracion + " dias"
+        });
+
+        txtDosis.setText("");
+        txtFrecuencia.setText("");
+        spDuracion.setValue(1);
+    }
 
     // CARGAR DIAGNOSTICOS Y MEDICAMENTOS
     private void cargarCatalogos() {
@@ -334,12 +385,23 @@ public class FormularioAtencion extends JDialog {
             }
 
             Atencion atencion = new Atencion(cita, LocalDate.now(), motivo);
-            //RF-32
+
+            // RF-32
             for (int i = 0; i < modeloDiagnosticos.size(); i++) {
                 atencion.agregarDiagnostico(modeloDiagnosticos.get(i));
             }
 
-            //REGISTRAR RECETA
+            // RF-34: la receta es opcional; si hay medicamentos se arma aqui
+            Receta receta = null;
+
+            if (!items.isEmpty()) {
+                receta = new Receta(atencion, LocalDate.now());   // AJUSTAR al constructor real de Receta
+
+                for (ItemReceta it : items) {
+                    DetalleReceta d = new DetalleReceta(receta, it.medicamento, it.dosis, it.frecuencia, it.duracion);
+                    receta.agregarDetalle(d);   // quitar esta línea si setReceta ya lo agrega a la lista
+                }
+            }
 
             AtencionDAO.registrar(atencion, receta);
 

@@ -34,8 +34,12 @@ public class AtencionDAO {
                     cs.execute();
                     cs.close();
                 }
-                
-                //RegistrarReceta
+
+                if (receta != null && !receta.getDetalles().isEmpty()) {
+                    receta.setAtencion(atencion);      // AJUSTAR si tu Receta no tiene este setter
+                    RecetaDAO.insertar(cn, receta);
+                }
+
 
                 cn.commit();
 
