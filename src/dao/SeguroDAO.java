@@ -14,8 +14,8 @@ public class SeguroDAO {
         String sql = "{call USP_ListarSeguros}";
 
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall(sql);
-             ResultSet rs = cs.executeQuery()) {
+                CallableStatement cs = cn.prepareCall(sql);
+                ResultSet rs = cs.executeQuery()) {
 
             while (rs.next()) {
                 Seguro seguro = new Seguro(rs.getString("NombreSeguro"));

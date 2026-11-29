@@ -39,7 +39,7 @@ public class PanelHistorial extends JPanel {
         }
     };
 
-    public PanelHistorial(){
+    public PanelHistorial() {
         setLayout(new BorderLayout(10, 15));
         setBackground(new Color(245, 248, 250));
         setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
@@ -51,8 +51,7 @@ public class PanelHistorial extends JPanel {
 
         // BUSCADOR
         JPanel buscador = new JPanel(
-                new FlowLayout(FlowLayout.LEFT, 0, 0)
-        );
+                new FlowLayout(FlowLayout.LEFT, 0, 0));
         buscador.setOpaque(false);
 
         txtBuscar.setPreferredSize(new Dimension(280, 28));
@@ -68,22 +67,19 @@ public class PanelHistorial extends JPanel {
 
         // BOTONES
         JButton btnAgregar = new JButton(
-                "Agregar", Iconos.cargar("plus")
-        );
+                "Agregar", Iconos.cargar("plus"));
 
         btnAgregar.setPreferredSize(new Dimension(130, 35));
 
         JPanel botones = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT, 10, 0)
-        );
+                new FlowLayout(FlowLayout.RIGHT, 10, 0));
         botones.setOpaque(false);
 
         botones.add(btnAgregar);
 
         // HERRAMIENTAS
         JPanel herramientas = new JPanel(
-                new BorderLayout(10, 0)
-        );
+                new BorderLayout(10, 0));
         herramientas.setOpaque(false);
 
         herramientas.add(buscador, BorderLayout.WEST);
@@ -91,8 +87,7 @@ public class PanelHistorial extends JPanel {
 
         // PANEL SUPERIOR
         JPanel superior = new JPanel(
-                new BorderLayout(10, 15)
-        );
+                new BorderLayout(10, 15));
         superior.setOpaque(false);
 
         superior.add(titulo, BorderLayout.NORTH);
@@ -115,8 +110,7 @@ public class PanelHistorial extends JPanel {
 
             @Override
             public boolean isCellEditable(
-                    int fila, int columna
-            ) {
+                    int fila, int columna) {
                 return false;
             }
         };
@@ -128,8 +122,7 @@ public class PanelHistorial extends JPanel {
         add(new JScrollPane(tabla), BorderLayout.CENTER);
         btnAgregar.addActionListener(e -> {
             FormularioHistorial formulario = new FormularioHistorial(
-                    SwingUtilities.getWindowAncestor(this)
-            );
+                    SwingUtilities.getWindowAncestor(this));
 
             formulario.setVisible(true);
 
@@ -146,8 +139,7 @@ public class PanelHistorial extends JPanel {
                     public void changedUpdate(DocumentEvent e) {
                         mostrarHistorial();
                     }
-                }
-        );
+                });
         cargarHistorial();
     }
 
@@ -202,15 +194,6 @@ public class PanelHistorial extends JPanel {
         JOptionPane.showMessageDialog(this, scroll, titulo, JOptionPane.PLAIN_MESSAGE);
     }
 
-
-
-
-
-
-
-
-
-
     private void cargarHistorial() {
         try {
             hc = new HistorialDAO().listar();
@@ -234,7 +217,6 @@ public class PanelHistorial extends JPanel {
             String nombres = historial.getPaciente().getNombres() == null
                     ? ""
                     : historial.getPaciente().getNombres().toLowerCase();
-
 
             // FILTRAR POR nombre del paciente
             boolean coincide = nombres.contains(buscar);

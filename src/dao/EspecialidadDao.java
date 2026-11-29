@@ -21,17 +21,15 @@ public class EspecialidadDao {
             """;
 
         try (Connection cn = Conexion.conectar();
-             PreparedStatement ps = cn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = cn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
 
-                Especialidad especialidad =
-                    new Especialidad(rs.getString("Descripcion"));
+                Especialidad especialidad = new Especialidad(rs.getString("Descripcion"));
 
                 especialidad.setIdEspecialidad(
-                    rs.getInt("IdEspecialidad")
-                );
+                        rs.getInt("IdEspecialidad"));
 
                 especialidades.add(especialidad);
             }

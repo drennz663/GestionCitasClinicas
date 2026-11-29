@@ -19,17 +19,15 @@ public class MedicamentoDAO {
                 """;
 
         try (Connection con = Conexion.conectar();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
 
-                Medicamento medicamento =
-                        new Medicamento(rs.getString("Descripcion"));
+                Medicamento medicamento = new Medicamento(rs.getString("Descripcion"));
 
                 medicamento.setIdMedicamento(
-                        rs.getInt("IdMedicamento")
-                );
+                        rs.getInt("IdMedicamento"));
 
                 medicamentos.add(medicamento);
             }
@@ -49,8 +47,8 @@ public class MedicamentoDAO {
                 """;
 
         try (Connection con = Conexion.conectar();
-             PreparedStatement ps = con.prepareStatement(
-                     sql, Statement.RETURN_GENERATED_KEYS)) {
+                PreparedStatement ps = con.prepareStatement(
+                        sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setString(1, medicamento.getDescripcion());
 
@@ -81,7 +79,7 @@ public class MedicamentoDAO {
                 """;
 
         try (Connection con = Conexion.conectar();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, medicamento.getDescripcion());
             ps.setInt(2, medicamento.getIdMedicamento());
@@ -95,7 +93,7 @@ public class MedicamentoDAO {
     }
 
     public List<Medicamento> buscarMedicamentos(String descripcion) {
-        
+
         List<Medicamento> medicamentos = new ArrayList<>();
 
         String sql = """
@@ -105,16 +103,16 @@ public class MedicamentoDAO {
             ORDER BY Descripcion
             """;
         try (Connection con = Conexion.conectar();
-         PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
             String filtro = descripcion == null ? "" : descripcion.trim();
             ps.setString(1, "%" + filtro + "%");
 
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) { 
+                while (rs.next()) {
                     Medicamento medicamento = new Medicamento(rs.getString("Descripcion"));
                     medicamento.setIdMedicamento(rs.getInt("IdMedicamento"));
-                    medicamentos.add(medicamento); 
+                    medicamentos.add(medicamento);
                 }
             }
         } catch (SQLException e) {

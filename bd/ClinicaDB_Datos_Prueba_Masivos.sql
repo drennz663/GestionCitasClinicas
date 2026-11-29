@@ -142,7 +142,7 @@ BEGIN TRY
         RAISERROR('Se requieren cuatro consultorios para generar horarios.', 16, 1);
 
 
-- 4. NOMBRES Y APELLIDOS DE PRUEBA
+-- 4. NOMBRES Y APELLIDOS DE PRUEBA
 SELECT Nombre, ROW_NUMBER() OVER (ORDER BY Ord) AS rn
 INTO #Nombres
 FROM (VALUES

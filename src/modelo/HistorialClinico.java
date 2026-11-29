@@ -17,7 +17,6 @@ public class HistorialClinico {
         setTipoSangre(tipoSangre);
     }
 
-
     public int getIdHistorial() {
         return idHistorial;
     }
@@ -37,7 +36,6 @@ public class HistorialClinico {
     public String getTipoSangre() {
         return tipoSangre;
     }
-
 
     public void setIdHistorial(int idHistorial) {
         if (idHistorial <= 0) {

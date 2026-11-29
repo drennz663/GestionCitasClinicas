@@ -15,25 +15,24 @@ public class PacienteDAO {
         String sql = "{call USP_ListarPacientes}";
 
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall(sql);
-             ResultSet rs = cs.executeQuery()) {
+                CallableStatement cs = cn.prepareCall(sql);
+                ResultSet rs = cs.executeQuery()) {
 
             while (rs.next()) {
                 Seguro seguro = new Seguro(rs.getString("NombreSeguro"));
                 seguro.setIdSeguro(rs.getInt("IdSeguro"));
 
                 Paciente paciente = new Paciente(
-                    rs.getString("DNI"), 
-                    rs.getString("Nombres"),
-                    rs.getString("ApellidoPaterno"), 
-                    rs.getString("ApellidoMaterno"),
-                    rs.getDate("FechaNacimiento").toLocalDate(),
-                    rs.getString("Sexo"), 
-                    rs.getString("Direccion"),
-                    rs.getString("Telefono"), 
-                    rs.getString("Correo"), 
-                    seguro
-                );
+                        rs.getString("DNI"),
+                        rs.getString("Nombres"),
+                        rs.getString("ApellidoPaterno"),
+                        rs.getString("ApellidoMaterno"),
+                        rs.getDate("FechaNacimiento").toLocalDate(),
+                        rs.getString("Sexo"),
+                        rs.getString("Direccion"),
+                        rs.getString("Telefono"),
+                        rs.getString("Correo"),
+                        seguro);
 
                 paciente.setIdPaciente(rs.getInt("IdPaciente"));
                 pacientes.add(paciente);
@@ -41,10 +40,10 @@ public class PacienteDAO {
         }
         return pacientes;
     }
-    
+
     public static void registrar(Paciente p) throws SQLException {
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_RegistrarPaciente(?,?,?,?,?,?,?,?,?,?)}")) {
+                CallableStatement cs = cn.prepareCall("{call USP_RegistrarPaciente(?,?,?,?,?,?,?,?,?,?)}")) {
 
             cs.setString(1, p.getDni());
             cs.setString(2, p.getNombres());
@@ -59,10 +58,10 @@ public class PacienteDAO {
             cs.execute();
         }
     }
-    
+
     public static void modificar(Paciente p) throws SQLException {
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_ModificarPaciente(?,?,?,?,?,?,?,?,?,?)}")) {
+                CallableStatement cs = cn.prepareCall("{call USP_ModificarPaciente(?,?,?,?,?,?,?,?,?,?)}")) {
 
             cs.setInt(1, p.getIdPaciente());
             cs.setString(2, p.getNombres());
@@ -77,10 +76,10 @@ public class PacienteDAO {
             cs.execute();
         }
     }
-    
+
     public static void eliminar(int idPaciente) throws SQLException {
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_EliminarPaciente(?)}")) {
+                CallableStatement cs = cn.prepareCall("{call USP_EliminarPaciente(?)}")) {
 
             cs.setInt(1, idPaciente);
             cs.execute();

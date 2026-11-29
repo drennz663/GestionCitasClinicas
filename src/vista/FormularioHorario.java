@@ -20,7 +20,7 @@ public class FormularioHorario extends JDialog {
     private JTextField txtMedico = new JTextField();
     private JComboBox<Consultorio> cbConsultorio = new JComboBox<>();
     private JComboBox<String> cbDia = new JComboBox<>(new String[]{
-        "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"
+            "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"
     });
     private JTextField txtInicio = new JTextField("08:00");
     private JTextField txtFin = new JTextField("12:00");
@@ -60,7 +60,8 @@ public class FormularioHorario extends JDialog {
         cbConsultorio.setRenderer((lista, valor, i, sel, foco) -> {
             JLabel lbl = (JLabel) new DefaultListCellRenderer()
                     .getListCellRendererComponent(lista, valor, i, sel, foco);
-            if (valor != null) lbl.setText(valor.getNombre() + " - " + valor.getDistrito());
+            if (valor != null)
+                lbl.setText(valor.getNombre() + " - " + valor.getDistrito());
             return lbl;
         });
 
@@ -98,7 +99,8 @@ public class FormularioHorario extends JDialog {
 
         // BOTONES
         JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
-        JButton btnGuardar = new JButton(horario == null ? "Guardar horario" : "Guardar cambios", Iconos.cargar("save"));
+        JButton btnGuardar = new JButton(horario == null ? "Guardar horario" : "Guardar cambios",
+                Iconos.cargar("save"));
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
         botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
@@ -144,9 +146,11 @@ public class FormularioHorario extends JDialog {
                 }
             }
 
-            for (Consultorio c : ConsultorioDAO.listarConsultorios()) cbConsultorio.addItem(c);
+            for (Consultorio c : ConsultorioDAO.listarConsultorios())
+                cbConsultorio.addItem(c);
             cbConsultorio.setSelectedIndex(-1);
-            if (horario != null) cargarDatos();
+            if (horario != null)
+                cargarDatos();
 
             if (medicos.isEmpty() || cbConsultorio.getItemCount() == 0) {
                 Mensajes.advertencia(this, "Debe existir un medico y un consultorio");
@@ -209,7 +213,8 @@ public class FormularioHorario extends JDialog {
             }
 
             guardado = true;
-            Mensajes.exito(this, horario == null ? "Horario registrado correctamente" : "Horario actualizado correctamente");
+            Mensajes.exito(this,
+                    horario == null ? "Horario registrado correctamente" : "Horario actualizado correctamente");
             dispose();
 
         } catch (Exception e) {

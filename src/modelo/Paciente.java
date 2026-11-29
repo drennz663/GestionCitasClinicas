@@ -1,7 +1,6 @@
 package modelo;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 public class Paciente extends Persona {
@@ -12,7 +11,8 @@ public class Paciente extends Persona {
     private String correo;
     private Seguro seguro;
 
-    public Paciente(String dni, String nombres, String apellidoPaterno, String apellidoMaterno, LocalDate fechaNacimiento, String sexo, String direccion, String telefono, String correo, Seguro seguro) {
+    public Paciente(String dni, String nombres, String apellidoPaterno, String apellidoMaterno,
+            LocalDate fechaNacimiento, String sexo, String direccion, String telefono, String correo, Seguro seguro) {
         super(dni, nombres, apellidoPaterno, apellidoMaterno, fechaNacimiento, sexo);
         setDireccion(direccion);
         setTelefono(telefono);
@@ -20,7 +20,7 @@ public class Paciente extends Persona {
         setSeguro(seguro);
     }
 
-    public Paciente(){
+    public Paciente() {
 
     }
 
@@ -84,25 +84,21 @@ public class Paciente extends Persona {
         this.seguro = seguro;
     }
 
-
-
     @Override
     public String mostrarInformacion() {
         return "REPORTE DE PACIENTE\n"
-             + "----------------------------------------\n"
-             + super.mostrarInformacion()
-             + "\nDireccion: " + getDireccion()
-             + "\nTelefono: " + getTelefono()
-             + "\nCorreo: " + getCorreo()
-             + "\nSeguro: " + getSeguro().getNombreSeguro();
+                + "----------------------------------------\n"
+                + super.mostrarInformacion()
+                + "\nDireccion: " + getDireccion()
+                + "\nTelefono: " + getTelefono()
+                + "\nCorreo: " + getCorreo()
+                + "\nSeguro: " + getSeguro().getNombreSeguro();
     }
-    
 
-
-    
     public static Paciente obtenerPacientePorId(List<Paciente> pacientes, int id) {
         for (Paciente p : pacientes) {
-            if (p.getIdPaciente() == id) return p;
+            if (p.getIdPaciente() == id)
+                return p;
         }
         return null;
     }

@@ -20,8 +20,8 @@ public class DetalleRecetaDAO {
                 """;
 
         try (Connection con = Conexion.conectar();
-             PreparedStatement ps = con.prepareStatement(
-                     sql, Statement.RETURN_GENERATED_KEYS)) {
+                PreparedStatement ps = con.prepareStatement(
+                        sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setInt(1, detalle.getReceta().getIdReceta());
             ps.setInt(2, detalle.getMedicamento().getIdMedicamento());
@@ -67,7 +67,7 @@ public class DetalleRecetaDAO {
                 """;
 
         try (Connection con = Conexion.conectar();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, receta.getIdReceta());
 
@@ -75,24 +75,20 @@ public class DetalleRecetaDAO {
 
                 while (rs.next()) {
 
-                    Medicamento medicamento =
-                            new Medicamento(rs.getString("Descripcion"));
+                    Medicamento medicamento = new Medicamento(rs.getString("Descripcion"));
 
                     medicamento.setIdMedicamento(
-                            rs.getInt("IdMedicamento")
-                    );
+                            rs.getInt("IdMedicamento"));
 
                     DetalleReceta detalle = new DetalleReceta(
                             receta,
                             medicamento,
                             rs.getString("Dosis"),
                             rs.getString("Frecuencia"),
-                            rs.getInt("Duracion")
-                    );
+                            rs.getInt("Duracion"));
 
                     detalle.setIdDetalleReceta(
-                            rs.getInt("IdDetalleReceta")
-                    );
+                            rs.getInt("IdDetalleReceta"));
 
                     detalles.add(detalle);
                 }

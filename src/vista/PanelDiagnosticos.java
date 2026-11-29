@@ -32,7 +32,7 @@ public class PanelDiagnosticos extends JPanel {
     //RF - 31
     private JTable tabla;
 
-    public PanelDiagnosticos() { 
+    public PanelDiagnosticos() {
         setLayout(new BorderLayout(10, 15));
         setBackground(new Color(245, 248, 250));
         setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
@@ -198,23 +198,22 @@ public class PanelDiagnosticos extends JPanel {
         }
     }
 
-
     // ******* RF-31: Modificar la descripción ***********
-    private void modificarDiagnostico() { 
+    private void modificarDiagnostico() {
         int fila = tabla.getSelectedRow();
-        if (fila == -1) { 
+        if (fila == -1) {
             Mensajes.advertencia(this, "Seleccione un diagnostico.");
             return;
         }
         try {
             int id = (int) modeloCatalogo.getValueAt(fila, 0);
             Diagnostico d = new Diagnostico(txtDescripcion.getText(), (String) cboTipo.getSelectedItem());
-            d.setIdDiagnostico(id); 
+            d.setIdDiagnostico(id);
 
             if (DiagnosticoDAO.modificar(d)) {
                 Mensajes.exito(this, "Diagnostico modificado.");
                 txtDescripcion.setText("");
-                cargarCatalogo(); 
+                cargarCatalogo();
             } else {
                 Mensajes.advertencia(this, "No se pudo modificar el diagnostico.");
             }

@@ -17,7 +17,6 @@ public class Receta {
         this.detalles = new ArrayList<>();
     }
 
-
     public int getIdReceta() {
         return idReceta;
     }
@@ -33,7 +32,6 @@ public class Receta {
     public List<DetalleReceta> getDetalles() {
         return List.copyOf(detalles);
     }
-
 
     public void setIdReceta(int idReceta) {
         if (idReceta <= 0) {
@@ -66,7 +64,6 @@ public class Receta {
             agregarDetalle(detalle);
         }
     }
-
 
     public void agregarDetalle(DetalleReceta detalle) {
         if (detalle == null) {

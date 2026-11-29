@@ -44,7 +44,9 @@ public class SelectorPersona<T extends Persona> extends JDialog {
         modelo = new DefaultTableModel(new String[]{"DNI", "Nombres"}, 0) {
             private static final long serialVersionUID = 1L;
             @Override
-            public boolean isCellEditable(int fila, int columna) { return false; }
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
         };
 
         tabla = new JTable(modelo);
@@ -63,9 +65,15 @@ public class SelectorPersona<T extends Persona> extends JDialog {
         add(botones, BorderLayout.SOUTH);
 
         txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { mostrarPersonas(); }
-            public void removeUpdate(DocumentEvent e) { mostrarPersonas(); }
-            public void changedUpdate(DocumentEvent e) { mostrarPersonas(); }
+            public void insertUpdate(DocumentEvent e) {
+                mostrarPersonas();
+            }
+            public void removeUpdate(DocumentEvent e) {
+                mostrarPersonas();
+            }
+            public void changedUpdate(DocumentEvent e) {
+                mostrarPersonas();
+            }
         });
 
         btnCancelar.addActionListener(e -> dispose());
@@ -74,7 +82,8 @@ public class SelectorPersona<T extends Persona> extends JDialog {
         tabla.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
-                if (e.getClickCount() == 2) seleccionar();
+                if (e.getClickCount() == 2)
+                    seleccionar();
             }
         });
 

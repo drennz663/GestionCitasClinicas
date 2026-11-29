@@ -51,7 +51,6 @@ public class Atencion {
         return cita.getConsultorio();
     }
 
-
     public void setIdAtencion(int idAtencion) {
         if (idAtencion <= 0) {
             throw new IllegalArgumentException("ID de atencion invalido");
@@ -88,7 +87,6 @@ public class Atencion {
 
         this.diagnosticos = new ArrayList<>(diagnosticos);
     }
-
 
     public void agregarDiagnostico(Diagnostico diagnostico) {
         if (diagnostico == null) {

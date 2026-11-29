@@ -22,8 +22,8 @@ public class MedicoDao {
         String sql = "{call USP_ListarMedicos}";
 
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall(sql);
-             ResultSet rs = cs.executeQuery()) {
+                CallableStatement cs = cn.prepareCall(sql);
+                ResultSet rs = cs.executeQuery()) {
 
             while (rs.next()) {
 
@@ -34,14 +34,13 @@ public class MedicoDao {
                 if (medico == null) {
 
                     medico = new Medico(
-                        rs.getString("DNI"),
-                        rs.getString("Nombres"),
-                        rs.getString("ApellidoPaterno"),
-                        rs.getString("ApellidoMaterno"),
-                        rs.getDate("FechaNacimiento").toLocalDate(),
-                        rs.getString("Sexo"),
-                        rs.getString("CMP")
-                    );
+                            rs.getString("DNI"),
+                            rs.getString("Nombres"),
+                            rs.getString("ApellidoPaterno"),
+                            rs.getString("ApellidoMaterno"),
+                            rs.getDate("FechaNacimiento").toLocalDate(),
+                            rs.getString("Sexo"),
+                            rs.getString("CMP"));
 
                     medico.setIdMedico(idMedico);
                     medico.setActivo(rs.getBoolean("Activo"));
@@ -54,8 +53,7 @@ public class MedicoDao {
                 if (!rs.wasNull()) {
 
                     Especialidad especialidad = new Especialidad(
-                        rs.getString("DescripcionEspecialidad")
-                    );
+                            rs.getString("DescripcionEspecialidad"));
 
                     especialidad.setIdEspecialidad(idEspecialidad);
 
@@ -103,8 +101,7 @@ public class MedicoDao {
 
                         if (!rs.next()) {
                             throw new SQLException(
-                                "No se pudo obtener el ID del médico registrado"
-                            );
+                                    "No se pudo obtener el ID del médico registrado");
                         }
 
                         idMedico = rs.getInt(1);
@@ -116,10 +113,9 @@ public class MedicoDao {
 
                 // Registrar las especialidades asignadas
                 guardarEspecialidades(
-                    cn,
-                    idMedico,
-                    medico.getEspecialidades()
-                );
+                        cn,
+                        idMedico,
+                        medico.getEspecialidades());
 
                 cn.commit();
 
@@ -181,10 +177,9 @@ public class MedicoDao {
 
                 // Reemplazar las especialidades anteriores
                 guardarEspecialidades(
-                    cn,
-                    medico.getIdMedico(),
-                    medico.getEspecialidades()
-                );
+                        cn,
+                        medico.getIdMedico(),
+                        medico.getEspecialidades());
 
                 cn.commit();
 
@@ -202,10 +197,9 @@ public class MedicoDao {
     // GUARDAR ESPECIALIDADES DEL MEDICO
     // =====================================================
     private static void guardarEspecialidades(
-        Connection cn,
-        int idMedico,
-        List<Especialidad> especialidades
-    ) throws SQLException {
+            Connection cn,
+            int idMedico,
+            List<Especialidad> especialidades) throws SQLException {
 
         String sqlEliminar = """
             DELETE FROM MEDICO_ESPECIALIDAD
@@ -230,8 +224,7 @@ public class MedicoDao {
 
                 if (especialidad.getIdEspecialidad() <= 0) {
                     throw new SQLException(
-                        "La especialidad no tiene un ID válido"
-                    );
+                            "La especialidad no tiene un ID válido");
                 }
 
                 ps.setInt(1, idMedico);
@@ -257,7 +250,7 @@ public class MedicoDao {
             """;
 
         try (Connection cn = Conexion.conectar();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
+                PreparedStatement ps = cn.prepareStatement(sql)) {
 
             ps.setInt(1, idMedico);
 
@@ -278,7 +271,7 @@ public class MedicoDao {
             """;
 
         try (Connection cn = Conexion.conectar();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
+                PreparedStatement ps = cn.prepareStatement(sql)) {
 
             ps.setInt(1, idMedico);
 

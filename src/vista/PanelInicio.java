@@ -25,10 +25,11 @@ public class PanelInicio extends JPanel {
     private JLabel lblAtenciones = new JLabel("0");
 
     private DefaultTableModel modelo = new DefaultTableModel(
-        new String[]{"Hora", "Paciente", "Medico", "Fecha", "Estado"}, 0
-    ) {
+            new String[]{"Hora", "Paciente", "Medico", "Fecha", "Estado"}, 0) {
         private static final long serialVersionUID = 1L;
-        public boolean isCellEditable(int f, int c) { return false; }
+        public boolean isCellEditable(int f, int c) {
+            return false;
+        }
     };
 
     public PanelInicio() {
@@ -87,7 +88,7 @@ public class PanelInicio extends JPanel {
         scroll.setBorder(null);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
         add(scroll, BorderLayout.CENTER);
-        
+
         tabla.setBackground(Color.WHITE);
         scrollTabla.getViewport().setBackground(Color.WHITE);
 
@@ -99,9 +100,8 @@ public class PanelInicio extends JPanel {
         JPanel panel = new JPanel(new BorderLayout(0, 12));
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(220, 225, 230)),
-            BorderFactory.createEmptyBorder(18, 15, 18, 15)
-        ));
+                BorderFactory.createLineBorder(new Color(220, 225, 230)),
+                BorderFactory.createEmptyBorder(18, 15, 18, 15)));
 
         JLabel titulo = new JLabel(nombre);
         titulo.setFont(new Font("SansSerif", Font.BOLD, 12));
@@ -115,37 +115,37 @@ public class PanelInicio extends JPanel {
         return panel;
     }
 
-	// CARGAR ESTADISTICAS Y CITAS
-	private void cargarDatos() {
-		try {
-			int[] datos = InicioDAO.resumen();
-			lblPacientes.setText(String.valueOf(datos[0]));
-			lblMedicos.setText(String.valueOf(datos[1]));
-			lblCitas.setText(String.valueOf(datos[2]));
-			lblAtenciones.setText(String.valueOf(datos[3]));
+    // CARGAR ESTADISTICAS Y CITAS
+    private void cargarDatos() {
+        try {
+            int[] datos = InicioDAO.resumen();
+            lblPacientes.setText(String.valueOf(datos[0]));
+            lblMedicos.setText(String.valueOf(datos[1]));
+            lblCitas.setText(String.valueOf(datos[2]));
+            lblAtenciones.setText(String.valueOf(datos[3]));
 
-			modelo.setRowCount(0);
-			List<Cita> citas = CitaDAO.listar();
+            modelo.setRowCount(0);
+            List<Cita> citas = CitaDAO.listar();
 
-			citas.sort(Comparator.comparing(c -> LocalDateTime.of(c.getFecha(), c.getHora())));
+            citas.sort(Comparator.comparing(c -> LocalDateTime.of(c.getFecha(), c.getHora())));
 
-			LocalDateTime ahora = LocalDateTime.now();
-			DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            LocalDateTime ahora = LocalDateTime.now();
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-			for (Cita c : citas) {
-				if (!c.getEstado().equals("PROGRAMADA") && !c.getEstado().equals("CONFIRMADA"))
-					continue;
+            for (Cita c : citas) {
+                if (!c.getEstado().equals("PROGRAMADA") && !c.getEstado().equals("CONFIRMADA"))
+                    continue;
 
-				if (LocalDateTime.of(c.getFecha(), c.getHora()).isBefore(ahora))
-					continue;
+                if (LocalDateTime.of(c.getFecha(), c.getHora()).isBefore(ahora))
+                    continue;
 
-				modelo.addRow(new Object[] { c.getHora(), c.getPaciente().getNombreCompleto(),
-						c.getMedico().getNombreCompleto(), c.getFecha().format(formato), c.getEstado() });
-			}
+                modelo.addRow(new Object[]{c.getHora(), c.getPaciente().getNombreCompleto(),
+                        c.getMedico().getNombreCompleto(), c.getFecha().format(formato), c.getEstado()});
+            }
 
-		} catch (Exception e) {
-			Mensajes.error(this, "Error al cargar inicio: " + e.getMessage());
-		}
-	}
+        } catch (Exception e) {
+            Mensajes.error(this, "Error al cargar inicio: " + e.getMessage());
+        }
+    }
 
 }

@@ -46,8 +46,8 @@ public class FormularioMedico extends JDialog {
         this.medicoEditar = medico;
 
         setTitle(medico == null
-            ? "Registrar médico"
-            : "Editar médico");
+                ? "Registrar médico"
+                : "Editar médico");
 
         setSize(550, 650);
         setLocationRelativeTo(propietario);
@@ -68,10 +68,9 @@ public class FormularioMedico extends JDialog {
         principal.setBorder(new EmptyBorder(20, 25, 20, 25));
 
         JLabel titulo = new JLabel(
-            medicoEditar == null
-                ? "REGISTRAR MÉDICO"
-                : "EDITAR MÉDICO"
-        );
+                medicoEditar == null
+                        ? "REGISTRAR MÉDICO"
+                        : "EDITAR MÉDICO");
 
         titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
         titulo.setForeground(new Color(25, 70, 100));
@@ -93,54 +92,48 @@ public class FormularioMedico extends JDialog {
         txtCmp = new JTextField();
 
         cboSexo = new JComboBox<>(
-            new String[]{"M", "F"}
-        );
+                new String[]{"M", "F"});
 
         spFechaNacimiento = new JSpinner(
-            new SpinnerDateModel(
-                new Date(),
-                null,
-                null,
-                java.util.Calendar.DAY_OF_MONTH
-            )
-        );
+                new SpinnerDateModel(
+                        new Date(),
+                        null,
+                        null,
+                        java.util.Calendar.DAY_OF_MONTH));
 
         spFechaNacimiento.setEditor(
-            new JSpinner.DateEditor(
-                spFechaNacimiento,
-                "dd/MM/yyyy"
-            )
-        );
+                new JSpinner.DateEditor(
+                        spFechaNacimiento,
+                        "dd/MM/yyyy"));
 
         int fila = 0;
 
         agregarCampo(contenido, gbc, fila++,
-            "DNI:", txtDni);
+                "DNI:", txtDni);
 
         agregarCampo(contenido, gbc, fila++,
-            "Nombres:", txtNombres);
+                "Nombres:", txtNombres);
 
         agregarCampo(contenido, gbc, fila++,
-            "Apellido paterno:", txtApellidoPaterno);
+                "Apellido paterno:", txtApellidoPaterno);
 
         agregarCampo(contenido, gbc, fila++,
-            "Apellido materno:", txtApellidoMaterno);
+                "Apellido materno:", txtApellidoMaterno);
 
         agregarCampo(contenido, gbc, fila++,
-            "CMP:", txtCmp);
+                "CMP:", txtCmp);
 
         agregarCampo(contenido, gbc, fila++,
-            "Sexo:", cboSexo);
+                "Sexo:", cboSexo);
 
         agregarCampo(contenido, gbc, fila++,
-            "Fecha de nacimiento:", spFechaNacimiento);
+                "Fecha de nacimiento:", spFechaNacimiento);
 
         // ESPECIALIDADES
 
         JLabel lblEspecialidades = new JLabel("Especialidades:");
         lblEspecialidades.setFont(
-            new Font("SansSerif", Font.BOLD, 13)
-        );
+                new Font("SansSerif", Font.BOLD, 13));
 
         gbc.gridx = 0;
         gbc.gridy = fila;
@@ -151,19 +144,15 @@ public class FormularioMedico extends JDialog {
 
         panelEspecialidades = new JPanel();
         panelEspecialidades.setLayout(
-            new BoxLayout(panelEspecialidades, BoxLayout.Y_AXIS)
-        );
+                new BoxLayout(panelEspecialidades, BoxLayout.Y_AXIS));
         panelEspecialidades.setBackground(Color.WHITE);
         panelEspecialidades.setBorder(
-            BorderFactory.createEmptyBorder(8, 10, 8, 10)
-        );
+                BorderFactory.createEmptyBorder(8, 10, 8, 10));
 
-        JScrollPane scrollEspecialidades =
-            new JScrollPane(panelEspecialidades);
+        JScrollPane scrollEspecialidades = new JScrollPane(panelEspecialidades);
 
         scrollEspecialidades.setPreferredSize(
-            new Dimension(450, 120)
-        );
+                new Dimension(450, 120));
 
         gbc.gridx = 0;
         gbc.gridy = fila;
@@ -173,18 +162,16 @@ public class FormularioMedico extends JDialog {
         contenido.add(scrollEspecialidades, gbc);
 
         principal.add(
-            contenido,
-            BorderLayout.CENTER
-        );
+                contenido,
+                BorderLayout.CENTER);
 
         // BOTONES
 
         JButton btnGuardar = new JButton(
-            medicoEditar == null
-                ? "Registrar"
-                : "Guardar cambios",
-            Iconos.cargar("save")
-        );
+                medicoEditar == null
+                        ? "Registrar"
+                        : "Guardar cambios",
+                Iconos.cargar("save"));
 
         JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
 
@@ -193,8 +180,7 @@ public class FormularioMedico extends JDialog {
         btnCancelar.addActionListener(e -> dispose());
 
         JPanel botones = new JPanel(
-            new FlowLayout(FlowLayout.RIGHT, 10, 0)
-        );
+                new FlowLayout(FlowLayout.RIGHT, 10, 0));
 
         botones.setOpaque(false);
         botones.add(btnCancelar);
@@ -206,12 +192,11 @@ public class FormularioMedico extends JDialog {
     }
 
     private void agregarCampo(
-        JPanel panel,
-        GridBagConstraints gbc,
-        int fila,
-        String texto,
-        JComponent campo
-    ) {
+            JPanel panel,
+            GridBagConstraints gbc,
+            int fila,
+            String texto,
+            JComponent campo) {
 
         gbc.gridwidth = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -222,8 +207,7 @@ public class FormularioMedico extends JDialog {
 
         JLabel etiqueta = new JLabel(texto);
         etiqueta.setFont(
-            new Font("SansSerif", Font.BOLD, 12)
-        );
+                new Font("SansSerif", Font.BOLD, 12));
 
         panel.add(etiqueta, gbc);
 
@@ -241,18 +225,15 @@ public class FormularioMedico extends JDialog {
 
         try {
 
-            especialidadesDisponibles =
-                EspecialidadDao.listar();
+            especialidadesDisponibles = EspecialidadDao.listar();
 
             panelEspecialidades.removeAll();
             checksEspecialidades.clear();
 
-            for (Especialidad especialidad :
-                    especialidadesDisponibles) {
+            for (Especialidad especialidad : especialidadesDisponibles) {
 
                 JCheckBox check = new JCheckBox(
-                    especialidad.getDescripcion()
-                );
+                        especialidad.getDescripcion());
 
                 check.setOpaque(false);
 
@@ -265,20 +246,16 @@ public class FormularioMedico extends JDialog {
 
             if (medicoEditar != null) {
 
-                for (int i = 0;
-                     i < especialidadesDisponibles.size();
-                     i++) {
+                for (int i = 0; i < especialidadesDisponibles.size(); i++) {
 
-                    int idActual =
-                        especialidadesDisponibles.get(i)
+                    int idActual = especialidadesDisponibles.get(i)
                             .getIdEspecialidad();
 
-                    for (Especialidad asignada :
-                            medicoEditar.getEspecialidades()) {
+                    for (Especialidad asignada : medicoEditar.getEspecialidades()) {
 
                         if (asignada.getIdEspecialidad() == idActual) {
                             checksEspecialidades.get(i)
-                                .setSelected(true);
+                                    .setSelected(true);
                             break;
                         }
                     }
@@ -291,9 +268,8 @@ public class FormularioMedico extends JDialog {
         } catch (SQLException e) {
 
             Mensajes.error(
-                this,
-                "Error al cargar especialidades: " + e.getMessage()
-            );
+                    this,
+                    "Error al cargar especialidades: " + e.getMessage());
         }
     }
 
@@ -304,11 +280,9 @@ public class FormularioMedico extends JDialog {
         txtDni.setText(medicoEditar.getDni());
         txtNombres.setText(medicoEditar.getNombres());
         txtApellidoPaterno.setText(
-            medicoEditar.getApellidoPaterno()
-        );
+                medicoEditar.getApellidoPaterno());
         txtApellidoMaterno.setText(
-            medicoEditar.getApellidoMaterno()
-        );
+                medicoEditar.getApellidoMaterno());
         txtCmp.setText(medicoEditar.getCmp());
 
         cboSexo.setSelectedItem(medicoEditar.getSexo());
@@ -317,8 +291,7 @@ public class FormularioMedico extends JDialog {
 
         if (fecha != null) {
             spFechaNacimiento.setValue(
-                java.sql.Date.valueOf(fecha)
-            );
+                    java.sql.Date.valueOf(fecha));
         }
     }
 
@@ -333,8 +306,7 @@ public class FormularioMedico extends JDialog {
             if (checksEspecialidades.get(i).isSelected()) {
 
                 seleccionadas.add(
-                    especialidadesDisponibles.get(i)
-                );
+                        especialidadesDisponibles.get(i));
             }
         }
 
@@ -360,9 +332,8 @@ public class FormularioMedico extends JDialog {
                 || cmp.isEmpty()) {
 
             Mensajes.advertencia(
-                this,
-                "Complete todos los campos obligatorios"
-            );
+                    this,
+                    "Complete todos los campos obligatorios");
 
             return;
         }
@@ -370,9 +341,8 @@ public class FormularioMedico extends JDialog {
         if (!dni.matches("\\d{8}")) {
 
             Mensajes.advertencia(
-                this,
-                "El DNI debe contener exactamente 8 números"
-            );
+                    this,
+                    "El DNI debe contener exactamente 8 números");
 
             return;
         }
@@ -380,42 +350,36 @@ public class FormularioMedico extends JDialog {
         if (obtenerEspecialidades().isEmpty()) {
 
             Mensajes.advertencia(
-                this,
-                "Seleccione al menos una especialidad"
-            );
+                    this,
+                    "Seleccione al menos una especialidad");
 
             return;
         }
 
         try {
 
-            Date fechaSeleccionada =
-                (Date) spFechaNacimiento.getValue();
+            Date fechaSeleccionada = (Date) spFechaNacimiento.getValue();
 
-            LocalDate fechaNacimiento =
-                new java.sql.Date(
-                    fechaSeleccionada.getTime()
-                ).toLocalDate();
+            LocalDate fechaNacimiento = new java.sql.Date(
+                    fechaSeleccionada.getTime()).toLocalDate();
 
             if (fechaNacimiento.isAfter(LocalDate.now())) {
 
                 Mensajes.advertencia(
-                    this,
-                    "La fecha de nacimiento no puede ser futura"
-                );
+                        this,
+                        "La fecha de nacimiento no puede ser futura");
 
                 return;
             }
 
             Medico medico = new Medico(
-                dni,
-                nombres,
-                paterno,
-                materno,
-                fechaNacimiento,
-                sexo,
-                cmp
-            );
+                    dni,
+                    nombres,
+                    paterno,
+                    materno,
+                    fechaNacimiento,
+                    sexo,
+                    cmp);
 
             medico.setEspecialidades(obtenerEspecialidades());
 
@@ -431,12 +395,10 @@ public class FormularioMedico extends JDialog {
             } else {
 
                 medico.setIdMedico(
-                    medicoEditar.getIdMedico()
-                );
+                        medicoEditar.getIdMedico());
 
                 medico.setActivo(
-                    medicoEditar.isActivo()
-                );
+                        medicoEditar.isActivo());
 
                 correcto = MedicoDao.actualizar(medico);
             }
@@ -444,35 +406,31 @@ public class FormularioMedico extends JDialog {
             if (correcto) {
 
                 Mensajes.informar(
-                    this,
-                    medicoEditar == null
-                        ? "Médico registrado correctamente"
-                        : "Médico actualizado correctamente"
-                );
+                        this,
+                        medicoEditar == null
+                                ? "Médico registrado correctamente"
+                                : "Médico actualizado correctamente");
 
                 dispose();
 
             } else {
 
                 Mensajes.advertencia(
-                    this,
-                    "No se pudo guardar el médico"
-                );
+                        this,
+                        "No se pudo guardar el médico");
             }
 
         } catch (SQLException e) {
 
             Mensajes.error(
-                this,
-                "Error al guardar médico: " + e.getMessage()
-            );
+                    this,
+                    "Error al guardar médico: " + e.getMessage());
 
         } catch (IllegalArgumentException e) {
 
             Mensajes.error(
-                this,
-                "Verifique los datos ingresados: " + e.getMessage()
-            );
+                    this,
+                    "Verifique los datos ingresados: " + e.getMessage());
         }
     }
 }

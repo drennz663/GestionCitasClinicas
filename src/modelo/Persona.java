@@ -7,7 +7,7 @@ import java.util.List;
 
 import interfaces.Consultable;
 
-public abstract class Persona implements Consultable{
+public abstract class Persona implements Consultable {
 
     private String dni;
     private String nombres;
@@ -16,7 +16,8 @@ public abstract class Persona implements Consultable{
     private LocalDate fechaNacimiento;
     private String sexo;
 
-    public Persona(String dni, String nombres, String apellidoPaterno, String apellidoMaterno, LocalDate fechaNacimiento, String sexo) {
+    public Persona(String dni, String nombres, String apellidoPaterno, String apellidoMaterno,
+            LocalDate fechaNacimiento, String sexo) {
         setDni(dni);
         setNombres(nombres);
         setApellidoPaterno(apellidoPaterno);
@@ -25,7 +26,7 @@ public abstract class Persona implements Consultable{
         setSexo(sexo);
     }
 
-    public Persona(){
+    public Persona() {
 
     }
 
@@ -57,7 +58,7 @@ public abstract class Persona implements Consultable{
 
     public void setApellidoPaterno(String apellidoPaterno) {
         if (apellidoPaterno == null ||
-            apellidoPaterno.isBlank()) {
+                apellidoPaterno.isBlank()) {
             throw new IllegalArgumentException("Apellido paterno obligatorio");
         }
         this.apellidoPaterno = apellidoPaterno;
@@ -91,8 +92,8 @@ public abstract class Persona implements Consultable{
 
     public void setSexo(String sexo) {
         if (sexo == null ||
-            (!sexo.equalsIgnoreCase("M") &&
-             !sexo.equalsIgnoreCase("F"))) {
+                (!sexo.equalsIgnoreCase("M") &&
+                        !sexo.equalsIgnoreCase("F"))) {
             throw new IllegalArgumentException("Sexo debe ser M o F");
         }
         this.sexo = sexo.toUpperCase();
@@ -105,11 +106,11 @@ public abstract class Persona implements Consultable{
     @Override
     public String mostrarInformacion() {
         return "DNI: " + getDni()
-             + "\nNombre completo: " + getNombreCompleto()
-             + "\nFecha de nacimiento: " + getFechaNacimiento()
-             + "\nSexo: " + getSexo();
+                + "\nNombre completo: " + getNombreCompleto()
+                + "\nFecha de nacimiento: " + getFechaNacimiento()
+                + "\nSexo: " + getSexo();
     }
-    
+
     public static <T extends Persona> List<T> buscarPersonas(List<T> personas, String texto) {
         List<T> resultado = new ArrayList<>();
 
@@ -120,7 +121,7 @@ public abstract class Persona implements Consultable{
         }
         return resultado;
     }
-    
+
     public static boolean validarDNI(String dni) {
         return dni != null && dni.matches("\\d{8}");
     }

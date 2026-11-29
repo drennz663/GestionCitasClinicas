@@ -80,7 +80,8 @@ public class FormularioPaciente extends JDialog {
 
         // BOTONES
         JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
-        JButton btnGuardar = new JButton(paciente == null ? "Guardar paciente" : "Guardar cambios", Iconos.cargar("save"));
+        JButton btnGuardar = new JButton(paciente == null ? "Guardar paciente" : "Guardar cambios",
+                Iconos.cargar("save"));
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
         botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
@@ -91,7 +92,8 @@ public class FormularioPaciente extends JDialog {
         // CARGAR SEGUROS
         try {
             seguros = SeguroDAO.listar();
-            for (Seguro s : seguros) cbSeguro.addItem(s.getNombreSeguro());
+            for (Seguro s : seguros)
+                cbSeguro.addItem(s.getNombreSeguro());
 
             if (seguros.isEmpty()) {
                 Mensajes.advertencia(this, "No hay seguros registrados");
@@ -102,15 +104,18 @@ public class FormularioPaciente extends JDialog {
             btnGuardar.setEnabled(false);
         }
 
-        if (paciente != null) cargarDatos();
+        if (paciente != null)
+            cargarDatos();
 
         btnCancelar.addActionListener(e -> dispose());
         btnGuardar.addActionListener(e -> guardar());
         getRootPane().setDefaultButton(btnGuardar);
 
         SwingUtilities.invokeLater(() -> {
-            if (paciente == null) txtDni.requestFocusInWindow();
-            else txtNombres.requestFocusInWindow();
+            if (paciente == null)
+                txtDni.requestFocusInWindow();
+            else
+                txtNombres.requestFocusInWindow();
         });
     }
 
@@ -164,11 +169,10 @@ public class FormularioPaciente extends JDialog {
             Seguro seguro = seguros.get(cbSeguro.getSelectedIndex());
 
             Paciente datos = new Paciente(
-                dni, txtNombres.getText().trim(), txtPaterno.getText().trim(),
-                txtMaterno.getText().trim(), fecha, sexo,
-                txtDireccion.getText().trim(), txtTelefono.getText().trim(),
-                txtCorreo.getText().trim(), seguro
-            );
+                    dni, txtNombres.getText().trim(), txtPaterno.getText().trim(),
+                    txtMaterno.getText().trim(), fecha, sexo,
+                    txtDireccion.getText().trim(), txtTelefono.getText().trim(),
+                    txtCorreo.getText().trim(), seguro);
 
             if (paciente == null) {
                 PacienteDAO.registrar(datos);
@@ -176,9 +180,10 @@ public class FormularioPaciente extends JDialog {
                 datos.setIdPaciente(paciente.getIdPaciente());
                 PacienteDAO.modificar(datos);
             }
-            
+
             guardado = true;
-            Mensajes.exito(this, paciente == null ? "Paciente registrado correctamente" : "Paciente actualizado correctamente");
+            Mensajes.exito(this,
+                    paciente == null ? "Paciente registrado correctamente" : "Paciente actualizado correctamente");
             dispose();
 
         } catch (Exception e) {

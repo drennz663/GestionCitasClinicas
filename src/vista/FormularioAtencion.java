@@ -35,8 +35,7 @@ public class FormularioAtencion extends JDialog {
     private JSpinner spDuracion = new JSpinner(new SpinnerNumberModel(1, 1, 365, 1));
 
     private DefaultTableModel modeloReceta = new DefaultTableModel(
-        new String[]{"Medicamento", "Dosis", "Frecuencia", "Duracion"}, 0
-    ) {
+            new String[]{"Medicamento", "Dosis", "Frecuencia", "Duracion"}, 0) {
         private static final long serialVersionUID = 1L;
 
         public boolean isCellEditable(int f, int c) {
@@ -60,7 +59,7 @@ public class FormularioAtencion extends JDialog {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout());
 
-     // ENCABEZADO Y DATOS DE LA CITA
+        // ENCABEZADO Y DATOS DE LA CITA
         JPanel encabezado = new JPanel(new BorderLayout());
         encabezado.setBorder(BorderFactory.createEmptyBorder(20, 25, 15, 25));
 
@@ -162,7 +161,7 @@ public class FormularioAtencion extends JDialog {
 
         cbDiagnostico.setRenderer((lista, valor, i, sel, foco) -> {
             JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                .getListCellRendererComponent(lista, valor, i, sel, foco);
+                    .getListCellRendererComponent(lista, valor, i, sel, foco);
 
             if (valor != null)
                 lbl.setText(valor.getDescripcion() + " - " + valor.getTipoDiagnostico());
@@ -172,7 +171,7 @@ public class FormularioAtencion extends JDialog {
 
         listaDiagnosticos.setCellRenderer((lista, valor, i, sel, foco) -> {
             JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                .getListCellRendererComponent(lista, valor, i, sel, foco);
+                    .getListCellRendererComponent(lista, valor, i, sel, foco);
 
             if (valor != null)
                 lbl.setText(valor.getDescripcion() + " - " + valor.getTipoDiagnostico());
@@ -215,7 +214,8 @@ public class FormularioAtencion extends JDialog {
         btnAgregar.addActionListener(e -> {
             Diagnostico d = (Diagnostico) cbDiagnostico.getSelectedItem();
 
-            if (d == null) return;
+            if (d == null)
+                return;
 
             for (int i = 0; i < modeloDiagnosticos.size(); i++) {
                 if (modeloDiagnosticos.get(i).getIdDiagnostico() == d.getIdDiagnostico()) {
@@ -245,7 +245,7 @@ public class FormularioAtencion extends JDialog {
 
         cbMedicamento.setRenderer((lista, valor, i, sel, foco) -> {
             JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                .getListCellRendererComponent(lista, valor, i, sel, foco);
+                    .getListCellRendererComponent(lista, valor, i, sel, foco);
 
             if (valor != null)
                 lbl.setText(valor.getDescripcion());
@@ -257,14 +257,12 @@ public class FormularioAtencion extends JDialog {
         JPanel filas = new JPanel(new GridLayout(2, 1, 0, 5));
 
         filas.add(Formularios.fila(
-            "Medicamento", cbMedicamento,
-            "Duracion (dias)", spDuracion
-        ));
+                "Medicamento", cbMedicamento,
+                "Duracion (dias)", spDuracion));
 
         filas.add(Formularios.fila(
-            "Dosis", txtDosis,
-            "Frecuencia", txtFrecuencia
-        ));
+                "Dosis", txtDosis,
+                "Frecuencia", txtFrecuencia));
 
         campos.add(filas, BorderLayout.CENTER);
 
@@ -303,8 +301,6 @@ public class FormularioAtencion extends JDialog {
 
         return contenido;
     }
-
-
 
     // CARGAR DIAGNOSTICOS Y MEDICAMENTOS
     private void cargarCatalogos() {

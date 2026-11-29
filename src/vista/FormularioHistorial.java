@@ -23,7 +23,7 @@ public class FormularioHistorial extends JDialog {
     private JTextField AntecedenteField;
     private JTextField TipoField;
 
-    public FormularioHistorial(Window ventanita){
+    public FormularioHistorial(Window ventanita) {
         super(ventanita, ModalityType.APPLICATION_MODAL);
         Iconos.configurarVentana(this, "historial");
         setTitle("Registrando un historial...");
@@ -35,7 +35,7 @@ public class FormularioHistorial extends JDialog {
         cargarPacientes();
     }
 
-    private void construirFormulario(){
+    private void construirFormulario() {
         JPanel principal = new JPanel(new BorderLayout(10, 15));
         principal.setBackground(new Color(245, 248, 250));
         principal.setBorder(new EmptyBorder(20, 25, 20, 25));
@@ -48,8 +48,7 @@ public class FormularioHistorial extends JDialog {
         pacientesListUI = new JList<>(modeloPacientes);
 
         pacientesListUI.setSelectionMode(
-                ListSelectionModel.SINGLE_SELECTION
-        );
+                ListSelectionModel.SINGLE_SELECTION);
 
         pacientesListUI.setVisibleRowCount(5);
 
@@ -73,8 +72,7 @@ public class FormularioHistorial extends JDialog {
 
                 if (seleccionado != null) {
                     PacienteElegido.setText(
-                            seleccionado.getNombreCompleto()
-                    );
+                            seleccionado.getNombreCompleto());
                 } else {
                     PacienteElegido.setText("");
                 }
@@ -82,35 +80,35 @@ public class FormularioHistorial extends JDialog {
 
         });
 
-// Panel para seleccionar paciente
+        // Panel para seleccionar paciente
         JPanel seleccion = new JPanel(new BorderLayout(5, 5));
         seleccion.setOpaque(false);
 
         seleccion.add(new JLabel("Seleccione un paciente:"), BorderLayout.NORTH);
         seleccion.add(scrollPacientes, BorderLayout.CENTER);
 
-// Panel para mostrar paciente elegido
+        // Panel para mostrar paciente elegido
         JPanel elegido = new JPanel(new BorderLayout(5, 5));
         elegido.setOpaque(false);
 
         elegido.add(new JLabel("Paciente elegido:"), BorderLayout.NORTH);
         elegido.add(scrollElegido, BorderLayout.CENTER);
 
-// Agrupar ambos paneles
+        // Agrupar ambos paneles
         JPanel informacionPaciente = new JPanel(new GridLayout(2, 1, 5, 10));
         informacionPaciente.setOpaque(false);
 
         informacionPaciente.add(seleccion);
         informacionPaciente.add(elegido);
 
-// Panel superior con título
+        // Panel superior con título
         JPanel superior = new JPanel(new BorderLayout(5, 10));
         superior.setOpaque(false);
 
         superior.add(title, BorderLayout.NORTH);
         superior.add(informacionPaciente, BorderLayout.CENTER);
 
-// Campos del historial
+        // Campos del historial
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(7, 5, 7, 5);
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -140,11 +138,11 @@ public class FormularioHistorial extends JDialog {
         gbc.weightx = 1;
         campos.add(TipoField, gbc);
 
-// Distribución principal
+        // Distribución principal
         principal.add(superior, BorderLayout.NORTH);
         principal.add(campos, BorderLayout.CENTER);
 
-// Botones
+        // Botones
         JButton Guardando = new JButton("Registrar", Iconos.cargar("save"));
         JButton Cancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
 
@@ -153,8 +151,7 @@ public class FormularioHistorial extends JDialog {
         Cancelar.addActionListener(e -> dispose());
 
         JPanel botones = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT, 10, 0)
-        );
+                new FlowLayout(FlowLayout.RIGHT, 10, 0));
 
         botones.setOpaque(false);
         botones.add(Cancelar);
@@ -179,13 +176,14 @@ public class FormularioHistorial extends JDialog {
 
         } catch (SQLException e) {
 
-            JOptionPane.showMessageDialog(this, "Error al cargar los pacientes: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Error al cargar los pacientes: " + e.getMessage(), "Error",
+                    JOptionPane.ERROR_MESSAGE);
 
         }
 
     }
 
-    private void NuevoHistorial(){
+    private void NuevoHistorial() {
         System.out.println(">>> NuevoHistorial() EJECUTADO");
 
         String verificador = PacienteElegido.getText().trim();
@@ -193,11 +191,12 @@ public class FormularioHistorial extends JDialog {
         String antecedentes = AntecedenteField.getText().trim();
         String tipoSangre = TipoField.getText().trim();
 
-        if(antecedentes.isEmpty() || tipoSangre.isEmpty() || verificador.isEmpty()){
-            Mensajes.advertencia(this, "No podemos registrar el historial si los campos no han sido llenados, rellena" + " todos los campos");
+        if (antecedentes.isEmpty() || tipoSangre.isEmpty() || verificador.isEmpty()) {
+            Mensajes.advertencia(this, "No podemos registrar el historial si los campos no han sido llenados, rellena"
+                    + " todos los campos");
         }
 
-        try{
+        try {
 
             Paciente pacienteSeleccionado = pacientesListUI.getSelectedValue();
 
@@ -205,8 +204,7 @@ public class FormularioHistorial extends JDialog {
                     pacienteSeleccionado,
                     fechaCreacion,
                     antecedentes,
-                    tipoSangre
-            );
+                    tipoSangre);
 
             boolean funciono = HistorialDAO.registrar(newH);
 
