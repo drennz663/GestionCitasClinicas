@@ -5,8 +5,32 @@ import modelo.DetalleReceta;
 import modelo.Receta;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RecetaDAO {
+
+    public static List<String> listarPorDni(String dni) throws SQLException {
+        return consultar("{call USP_ListarRecetasPorDni(?)}", dni);
+    }
+    public static List<String> listarPorAtencion(int idAtencion) throws SQLException {
+        return consultar("{call USP_ListarMedicamentosPorAtencion(?)}", idAtencion);
+    }
+    private static List<String> consultar(String sql, Object parametro) throws SQLException {
+        List<String> lineas = new ArrayList<>();
+        try (Connection con = Conexion.conectar();
+             CallableStatement cs = con.prepareCall(sql)) {
+            cs.setObject(1, parametro);
+            try (ResultSet rs = cs.executeQuery()) {
+                while (rs.next()) {
+                    lineas.add("Receta " + rs.getInt("IdReceta") + " (" + rs.getDate("FechaReceta") + "): "
+                            + rs.getString("Descripcion") + " - " + rs.getString("Dosis") + ", "
+                            + rs.getString("Frecuencia") + ", " + rs.getInt("Duracion") + " dias");
+                }
+            }
+        }
+        return lineas;
+    }
     public boolean registrar(Receta receta) {
 
         if (receta.getDetalles().isEmpty()) {
