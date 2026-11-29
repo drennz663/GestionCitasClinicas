@@ -1,6 +1,8 @@
 
 package vista;
 
+import util.Iconos;
+
 import java.awt.*;
 import javax.swing.*;
 import dao.ConsultorioDAO;
@@ -19,6 +21,7 @@ public class FormularioConsultorio extends JDialog {
 
     public FormularioConsultorio(Window padre, Consultorio consultorio) {
         super(padre, consultorio == null ? "Agregar Consultorio" : "Editar Consultorio", ModalityType.APPLICATION_MODAL);
+        Iconos.configurarVentana(this, "consultorio");
         this.consultorio = consultorio;
 
         setSize(420, 440);
@@ -48,8 +51,8 @@ public class FormularioConsultorio extends JDialog {
         add(contenido, BorderLayout.CENTER);
 
         // BOTONES
-        JButton btnCancelar = new JButton("Cancelar");
-        JButton btnGuardar = new JButton(consultorio == null ? "Guardar consultorio" : "Guardar cambios");
+        JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
+        JButton btnGuardar = new JButton(consultorio == null ? "Guardar consultorio" : "Guardar cambios", Iconos.cargar("save"));
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
         botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 15, 20));
         botones.add(btnCancelar);

@@ -125,7 +125,7 @@ public class PanelHorarios extends JPanel {
         lblTurnos.setFont(new Font("SansSerif", Font.BOLD, 14));
         lblTurnos.setForeground(new Color(25, 70, 100));
 
-        JButton btnGenerar = new JButton("Generar turnos");
+        JButton btnGenerar = new JButton("Generar turnos", Iconos.cargar("calendar-plus"));
         JButton btnRecargarTurnos = new JButton(Iconos.cargar("refresh-cw"));
 
         btnGenerar.setPreferredSize(new Dimension(120, 28));

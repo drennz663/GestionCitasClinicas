@@ -1,6 +1,8 @@
 
 package vista;
 
+import util.Iconos;
+
 import java.awt.*;
 import java.time.*;
 import java.util.ArrayList;
@@ -36,6 +38,7 @@ public class FormularioCita extends JDialog {
 
 	public FormularioCita(Window padre, Cita cita, List<Paciente> pacientes, List<Medico> medicos) {
 		super(padre, cita == null ? "Agregar Cita" : "Editar Cita", ModalityType.APPLICATION_MODAL);
+        Iconos.configurarVentana(this, "cita");
 		this.cita = cita;
 		this.pacientes = pacientes;
 
@@ -64,9 +67,9 @@ public class FormularioCita extends JDialog {
 		txtPaciente.setEditable(false);
 		txtMedico.setEditable(false);
 
-		JButton btnPaciente = new JButton("Buscar");
-		JButton btnMedico = new JButton("Buscar");
-		JButton btnTurnos = new JButton("Buscar");
+		JButton btnPaciente = new JButton("Buscar", Iconos.cargar("search"));
+		JButton btnMedico = new JButton("Buscar", Iconos.cargar("search"));
+		JButton btnTurnos = new JButton("Buscar", Iconos.cargar("search"));
 
 		JPanel campoPaciente = new JPanel(new BorderLayout(5, 0));
 		campoPaciente.add(txtPaciente, BorderLayout.CENTER);
@@ -114,8 +117,8 @@ public class FormularioCita extends JDialog {
 		});
 
 		// BOTONES
-		JButton btnCancelar = new JButton("Cancelar");
-		JButton btnGuardar = new JButton(cita == null ? "Guardar cita" : "Guardar cambios");
+		JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
+		JButton btnGuardar = new JButton(cita == null ? "Guardar cita" : "Guardar cambios", Iconos.cargar("save"));
 		JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
 		botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
 		botones.add(btnCancelar);

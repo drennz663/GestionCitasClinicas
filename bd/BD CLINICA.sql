@@ -1016,7 +1016,7 @@ BEGIN
 END
 GO
 
-
+--RF-32
 -- ASOCIAR DIAGNOSTICO
 CREATE OR ALTER PROC USP_AgregarDiagnosticoAtencion
     @IdAtencion INT,
@@ -1136,5 +1136,21 @@ BEGIN
                 CAST(t.Fecha AS DATETIME2)
             ) < SYSDATETIME()
       );
+END
+GO
+
+
+CREATE OR ALTER PROC USP_ResumenInicio
+AS
+BEGIN
+    SELECT
+        (SELECT COUNT(*) FROM PACIENTE) AS Pacientes,
+        (SELECT COUNT(*) FROM MEDICO WHERE Activo = 1) AS Medicos,
+        (SELECT COUNT(*)
+         FROM CITA c
+         INNER JOIN TURNO t ON c.IdTurno = t.IdTurno
+         WHERE t.Fecha = CAST(GETDATE() AS DATE)
+           AND c.Estado IN ('PROGRAMADA', 'CONFIRMADA')) AS CitasHoy,
+        (SELECT COUNT(*) FROM ATENCION) AS Atenciones;
 END
 GO

@@ -1,6 +1,8 @@
 
 package vista;
 
+import util.Iconos;
+
 import java.awt.*;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -29,6 +31,7 @@ public class FormularioHorario extends JDialog {
 
     public FormularioHorario(Window padre, Horario horario, Medico medico) {
         super(padre, horario == null ? "Agregar Horario" : "Editar Horario", ModalityType.APPLICATION_MODAL);
+        Iconos.configurarVentana(this, "horario");
 
         this.horario = horario;
         this.medicoSeleccionado = medico;
@@ -94,8 +97,8 @@ public class FormularioHorario extends JDialog {
         add(contenido, BorderLayout.CENTER);
 
         // BOTONES
-        JButton btnCancelar = new JButton("Cancelar");
-        JButton btnGuardar = new JButton(horario == null ? "Guardar horario" : "Guardar cambios");
+        JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
+        JButton btnGuardar = new JButton(horario == null ? "Guardar horario" : "Guardar cambios", Iconos.cargar("save"));
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
         botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));

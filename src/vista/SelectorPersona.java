@@ -1,6 +1,8 @@
 
 package vista;
 
+import util.Iconos;
+
 import java.awt.*;
 import java.util.List;
 import javax.swing.*;
@@ -21,6 +23,7 @@ public class SelectorPersona<T extends Persona> extends JDialog {
 
     public SelectorPersona(Window padre, String titulo, List<T> personas) {
         super(padre, titulo, ModalityType.APPLICATION_MODAL);
+        Iconos.configurarVentana(this, "selector-persona");
         this.personas = personas;
 
         setSize(600, 450);
@@ -52,8 +55,8 @@ public class SelectorPersona<T extends Persona> extends JDialog {
         scroll.setBorder(BorderFactory.createEmptyBorder(5, 15, 5, 15));
         add(scroll, BorderLayout.CENTER);
 
-        JButton btnCancelar = new JButton("Cancelar");
-        JButton btnSeleccionar = new JButton("Seleccionar");
+        JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
+        JButton btnSeleccionar = new JButton("Seleccionar", Iconos.cargar("check-circle"));
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
         botones.add(btnCancelar);
         botones.add(btnSeleccionar);

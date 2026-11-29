@@ -1,5 +1,7 @@
 package vista;
 
+import util.Iconos;
+
 import dao.HistorialDAO;
 import dao.PacienteDAO;
 import modelo.HistorialClinico;
@@ -23,6 +25,7 @@ public class FormularioHistorial extends JDialog {
 
     public FormularioHistorial(Window ventanita){
         super(ventanita, ModalityType.APPLICATION_MODAL);
+        Iconos.configurarVentana(this, "historial");
         setTitle("Registrando un historial...");
         setSize(550, 650);
         setLocationRelativeTo(ventanita);
@@ -142,8 +145,8 @@ public class FormularioHistorial extends JDialog {
         principal.add(campos, BorderLayout.CENTER);
 
 // Botones
-        JButton Guardando = new JButton("Registrar");
-        JButton Cancelar = new JButton("Cancelar");
+        JButton Guardando = new JButton("Registrar", Iconos.cargar("save"));
+        JButton Cancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
 
         Guardando.addActionListener(e -> NuevoHistorial());
 

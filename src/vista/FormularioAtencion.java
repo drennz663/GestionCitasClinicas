@@ -1,6 +1,8 @@
 
 package vista;
 
+import util.Iconos;
+
 import java.awt.*;
 import java.time.LocalDate;
 import javax.swing.*;
@@ -48,6 +50,7 @@ public class FormularioAtencion extends JDialog {
     public FormularioAtencion(Window padre, Cita cita) {
 
         super(padre, "Registrar atencion medica", ModalityType.APPLICATION_MODAL);
+        Iconos.configurarVentana(this, "atencion");
 
         this.cita = cita;
 
@@ -108,8 +111,8 @@ public class FormularioAtencion extends JDialog {
         add(panelPestanas, BorderLayout.CENTER);
 
         // BOTONES
-        JButton btnCancelar = new JButton("Cancelar");
-        JButton btnGuardar = new JButton("Guardar atencion");
+        JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
+        JButton btnGuardar = new JButton("Guardar atencion", Iconos.cargar("save"));
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
         botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
@@ -187,7 +190,7 @@ public class FormularioAtencion extends JDialog {
         JPanel seleccion = new JPanel(new BorderLayout(8, 0));
         seleccion.add(cbDiagnostico, BorderLayout.CENTER);
 
-        JButton btnAgregar = new JButton("Agregar");
+        JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
         seleccion.add(btnAgregar, BorderLayout.EAST);
 
         superior.add(seleccion, BorderLayout.CENTER);
@@ -200,7 +203,7 @@ public class FormularioAtencion extends JDialog {
 
         centro.add(scroll, BorderLayout.CENTER);
 
-        JButton btnQuitar = new JButton("Quitar");
+        JButton btnQuitar = new JButton("Quitar", Iconos.cargar("minus"));
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         botones.add(btnQuitar);
@@ -275,8 +278,8 @@ public class FormularioAtencion extends JDialog {
 
         centro.add(scroll, BorderLayout.CENTER);
 
-        JButton btnAgregar = new JButton("Agregar medicamento");
-        JButton btnQuitar = new JButton("Quitar");
+        JButton btnAgregar = new JButton("Agregar medicamento", Iconos.cargar("pill"));
+        JButton btnQuitar = new JButton("Quitar", Iconos.cargar("minus"));
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
         botones.add(btnAgregar);

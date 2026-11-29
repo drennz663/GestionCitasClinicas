@@ -1,5 +1,7 @@
 package vista;
 
+import util.Iconos;
+
 import java.awt.*;
 import java.time.LocalDate;
 import java.util.List;
@@ -32,6 +34,7 @@ public class FormularioPaciente extends JDialog {
 
     public FormularioPaciente(Window padre, Paciente paciente) {
         super(padre, paciente == null ? "Agregar Paciente" : "Editar Paciente", ModalityType.APPLICATION_MODAL);
+        Iconos.configurarVentana(this, "paciente");
         this.paciente = paciente;
 
         setSize(720, 590);
@@ -76,8 +79,8 @@ public class FormularioPaciente extends JDialog {
         txtFecha.setToolTipText("Formato: AAAA-MM-DD");
 
         // BOTONES
-        JButton btnCancelar = new JButton("Cancelar");
-        JButton btnGuardar = new JButton(paciente == null ? "Guardar paciente" : "Guardar cambios");
+        JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
+        JButton btnGuardar = new JButton(paciente == null ? "Guardar paciente" : "Guardar cambios", Iconos.cargar("save"));
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
         botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
