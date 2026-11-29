@@ -64,7 +64,8 @@ public class HorarioDAO {
             }
         }
     }
-
+    
+    //RF-12
     public static int modificar(Horario h) throws SQLException {
         try (Connection cn = Conexion.conectar();
              CallableStatement cs = cn.prepareCall("{call USP_ModificarHorario(?,?,?,?,?,?)}")) {

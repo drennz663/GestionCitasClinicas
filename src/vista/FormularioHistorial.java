@@ -11,14 +11,12 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 public class FormularioHistorial extends JDialog {
     private static final long serialVersionUID = 1L;
     private JList<Paciente> pacientesListUI;
     private DefaultListModel<Paciente> modeloPacientes;
-    private List<Paciente> pacientesList = new ArrayList<>();
     private JTextArea PacienteElegido;
     private JTextField AntecedenteField;
     private JTextField TipoField;

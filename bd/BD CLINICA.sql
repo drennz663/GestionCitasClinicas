@@ -787,3 +787,299 @@ BEGIN
 END
 GO
         
+
+
+
+
+-- REGISTRAR CONSULTORIO
+CREATE OR ALTER PROC USP_RegistrarConsultorio
+    @Nombre VARCHAR(100),
+    @Distrito VARCHAR(100),
+    @Direccion VARCHAR(200)
+AS
+BEGIN
+    INSERT INTO CONSULTORIO (Nombre, Distrito, Direccion)
+    VALUES (@Nombre, @Distrito, @Direccion)
+END
+GO
+
+-- MODIFICAR CONSULTORIO
+CREATE OR ALTER PROC USP_ModificarConsultorio
+    @IdConsultorio INT,
+    @Nombre VARCHAR(100),
+    @Distrito VARCHAR(100),
+    @Direccion VARCHAR(200)
+AS
+BEGIN
+    UPDATE CONSULTORIO
+    SET Nombre = @Nombre,
+        Distrito = @Distrito,
+        Direccion = @Direccion
+    WHERE IdConsultorio = @IdConsultorio
+END
+GO
+
+-- LISTAR HORARIOS
+CREATE OR ALTER PROC USP_ListarHorarios
+AS
+BEGIN
+    SELECT IdHorario, IdMedico, IdConsultorio,
+           DiaSemana, HoraInicio, HoraFin
+    FROM HORARIO
+    ORDER BY IdMedico, DiaSemana, HoraInicio
+END
+GO
+
+-- REGISTRAR HORARIO
+CREATE OR ALTER PROC USP_RegistrarHorario
+    @IdMedico INT,
+    @IdConsultorio INT,
+    @DiaSemana INT,
+    @HoraInicio TIME,
+    @HoraFin TIME
+AS
+BEGIN
+    IF @DiaSemana NOT BETWEEN 1 AND 7
+       OR @HoraInicio >= @HoraFin
+       OR NOT EXISTS (
+           SELECT 1 FROM MEDICO
+           WHERE IdMedico = @IdMedico AND Activo = 1
+       )
+       OR NOT EXISTS (
+           SELECT 1 FROM CONSULTORIO
+           WHERE IdConsultorio = @IdConsultorio
+       )
+       OR EXISTS (
+           SELECT 1 FROM HORARIO
+           WHERE DiaSemana = @DiaSemana
+             AND HoraInicio < @HoraFin
+             AND HoraFin > @HoraInicio
+             AND (IdMedico = @IdMedico OR IdConsultorio = @IdConsultorio)
+       )
+    BEGIN
+        SELECT 0 AS Resultado
+        RETURN
+    END
+
+    INSERT INTO HORARIO (IdMedico, IdConsultorio, DiaSemana, HoraInicio, HoraFin)
+    VALUES (@IdMedico, @IdConsultorio, @DiaSemana, @HoraInicio, @HoraFin);
+    SELECT 1 AS Resultado
+END
+GO
+
+-- MODIFICAR HORARIO (RF-12)
+CREATE OR ALTER PROC USP_ModificarHorario
+    @IdHorario INT,
+    @IdMedico INT,
+    @IdConsultorio INT,
+    @DiaSemana INT,
+    @HoraInicio TIME,
+    @HoraFin TIME
+AS
+BEGIN
+    IF @DiaSemana NOT BETWEEN 1 AND 7
+       OR @HoraInicio >= @HoraFin
+       OR NOT EXISTS (
+           SELECT 1 FROM HORARIO
+           WHERE IdHorario = @IdHorario
+       )
+       OR NOT EXISTS (
+           SELECT 1 FROM MEDICO
+           WHERE IdMedico = @IdMedico
+       )
+       OR NOT EXISTS (
+           SELECT 1 FROM CONSULTORIO
+           WHERE IdConsultorio = @IdConsultorio
+       )
+       OR EXISTS (
+           SELECT 1 FROM TURNO
+           WHERE IdHorario = @IdHorario
+       )
+       OR EXISTS (
+           SELECT 1 FROM HORARIO
+           WHERE IdHorario <> @IdHorario
+             AND DiaSemana = @DiaSemana
+             AND HoraInicio < @HoraFin
+             AND HoraFin > @HoraInicio
+             AND (IdMedico = @IdMedico OR IdConsultorio = @IdConsultorio)
+       )
+    BEGIN
+        SELECT 0 AS Resultado
+        RETURN;
+    END
+
+    UPDATE HORARIO
+    SET IdMedico = @IdMedico,
+        IdConsultorio = @IdConsultorio,
+        DiaSemana = @DiaSemana,
+        HoraInicio = @HoraInicio,
+        HoraFin = @HoraFin
+    WHERE IdHorario = @IdHorario
+
+    SELECT 1 AS Resultado
+END
+GO
+
+-- LISTAR TURNOS DE UN HORARIO
+CREATE OR ALTER PROC USP_ListarTurnosHorario
+    @IdHorario INT
+AS
+BEGIN
+    SELECT IdTurno, Fecha, HoraInicio, HoraFin, Estado
+    FROM TURNO
+    WHERE IdHorario = @IdHorario
+    ORDER BY Fecha, HoraInicio
+END
+GO
+
+-- GENERAR TURNOS
+CREATE OR ALTER PROC USP_GenerarTurnos
+    @IdHorario INT,
+    @Fecha DATE,
+    @Minutos INT
+AS
+BEGIN
+    SET NOCOUNT ON
+    DECLARE @Inicio TIME, @Fin TIME, @Generados INT = 0;
+
+    SELECT @Inicio = HoraInicio, @Fin = HoraFin FROM HORARIO WHERE IdHorario = @IdHorario;
+
+    IF @Inicio IS NULL OR @Minutos <= 0
+    BEGIN
+        SELECT 0 AS Generados;
+        RETURN;
+    END
+
+    WHILE DATEADD(MINUTE, @Minutos, @Inicio) <= @Fin
+    BEGIN
+        IF NOT EXISTS (
+            SELECT 1 FROM TURNO
+            WHERE IdHorario = @IdHorario
+              AND Fecha = @Fecha
+              AND HoraInicio < DATEADD(MINUTE, @Minutos, @Inicio)
+              AND HoraFin > @Inicio
+        )
+        BEGIN
+            INSERT INTO TURNO (IdHorario, Fecha, HoraInicio, HoraFin, Estado)
+            VALUES (@IdHorario, @Fecha, @Inicio,
+                    DATEADD(MINUTE, @Minutos, @Inicio), 'DISPONIBLE');
+
+            SET @Generados = @Generados + 1;
+        END
+
+        SET @Inicio = DATEADD(MINUTE, @Minutos, @Inicio)
+    END
+    SELECT @Generados AS Generados
+END
+GO
+
+CREATE OR ALTER PROC USP_EliminarHorario
+    @IdHorario INT
+AS
+BEGIN
+    DELETE FROM HORARIO
+    WHERE IdHorario = @IdHorario
+    AND NOT EXISTS (
+        SELECT 1 FROM TURNO
+        WHERE IdHorario = @IdHorario
+    )
+END
+GO
+
+--RF-26
+-- REGISTRAR ATENCION
+CREATE OR ALTER PROC USP_RegistrarAtencion
+    @IdCita INT,
+    @FechaAtencion DATE,
+    @Motivo VARCHAR(500),
+    @IdAtencion INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @IdAtencion = NULL;
+
+    UPDATE CITA
+    SET Estado = 'ATENDIDA'
+    WHERE IdCita = @IdCita
+      AND Estado IN ('PROGRAMADA', 'CONFIRMADA')
+      AND NOT EXISTS (
+          SELECT IdAtencion FROM ATENCION WHERE IdCita = @IdCita
+      );
+
+    IF @@ROWCOUNT > 0
+    BEGIN
+        INSERT INTO ATENCION (IdCita, FechaAtencion, Motivo)
+        VALUES (@IdCita, @FechaAtencion, @Motivo);
+
+        SET @IdAtencion = SCOPE_IDENTITY();
+    END
+END
+GO
+
+
+-- ASOCIAR DIAGNOSTICO
+CREATE OR ALTER PROC USP_AgregarDiagnosticoAtencion
+    @IdAtencion INT,
+    @IdDiagnostico INT
+AS
+BEGIN
+    INSERT INTO ATENCION_DIAGNOSTICO (IdAtencion, IdDiagnostico)
+    VALUES (@IdAtencion, @IdDiagnostico)
+END
+GO
+
+CREATE OR ALTER PROC USP_RegistrarReceta
+    @IdAtencion INT,
+    @FechaReceta DATE,
+    @IdReceta INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO RECETA (IdAtencion, FechaReceta)
+    VALUES (@IdAtencion, @FechaReceta)
+
+    SET @IdReceta = SCOPE_IDENTITY()
+END
+GO
+
+-- REGISTRAR MEDICAMENTO DE LA RECETA
+CREATE OR ALTER PROC USP_RegistrarDetalleReceta
+    @IdReceta INT,
+    @IdMedicamento INT,
+    @Dosis VARCHAR(100),
+    @Frecuencia VARCHAR(100),
+    @Duracion INT
+AS
+BEGIN
+    INSERT INTO DETALLE_RECETA
+        (IdReceta, IdMedicamento, Dosis, Frecuencia, Duracion)
+    VALUES
+        (@IdReceta, @IdMedicamento, @Dosis, @Frecuencia, @Duracion);
+END
+GO
+
+-- CONSULTAR ATENCION DE UNA CITA
+CREATE OR ALTER PROC USP_ObtenerAtencionPorCita
+    @IdCita INT
+AS
+BEGIN
+    SELECT IdAtencion, FechaAtencion, Motivo
+    FROM ATENCION
+    WHERE IdCita = @IdCita;
+END
+GO
+
+-- CONSULTAR MEDICAMENTOS RECETADOS
+CREATE OR ALTER PROC USP_ListarRecetaPorAtencion
+    @IdAtencion INT
+AS
+BEGIN
+    SELECT m.Descripcion, d.Dosis, d.Frecuencia, d.Duracion
+    FROM RECETA r
+    INNER JOIN DETALLE_RECETA d ON r.IdReceta = d.IdReceta
+    INNER JOIN MEDICAMENTO m ON d.IdMedicamento = m.IdMedicamento
+    WHERE r.IdAtencion = @IdAtencion
+    ORDER BY d.IdDetalleReceta;
+END
+GO
