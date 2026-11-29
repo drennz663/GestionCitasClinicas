@@ -939,17 +939,21 @@ CREATE OR ALTER PROC USP_GenerarTurnos
     @Minutos INT
 AS
 BEGIN
-    DECLARE @Inicio TIME, @Fin TIME;
+    SET NOCOUNT ON
+    DECLARE @Inicio TIME, @Fin TIME, @Generados INT = 0;
 
-    SELECT @Inicio = HoraInicio, @Fin = HoraFin
-    FROM HORARIO
-    WHERE IdHorario = @IdHorario;
+    SELECT @Inicio = HoraInicio, @Fin = HoraFin FROM HORARIO WHERE IdHorario = @IdHorario;
+
+    IF @Inicio IS NULL OR @Minutos <= 0
+    BEGIN
+        SELECT 0 AS Generados;
+        RETURN;
+    END
 
     WHILE DATEADD(MINUTE, @Minutos, @Inicio) <= @Fin
     BEGIN
         IF NOT EXISTS (
-            SELECT 1
-            FROM TURNO
+            SELECT 1 FROM TURNO
             WHERE IdHorario = @IdHorario
               AND Fecha = @Fecha
               AND HoraInicio < DATEADD(MINUTE, @Minutos, @Inicio)
@@ -957,17 +961,15 @@ BEGIN
         )
         BEGIN
             INSERT INTO TURNO (IdHorario, Fecha, HoraInicio, HoraFin, Estado)
-            VALUES (
-                @IdHorario,
-                @Fecha,
-                @Inicio,
-                DATEADD(MINUTE, @Minutos, @Inicio),
-                'DISPONIBLE'
-            )
+            VALUES (@IdHorario, @Fecha, @Inicio,
+                    DATEADD(MINUTE, @Minutos, @Inicio), 'DISPONIBLE');
+
+            SET @Generados = @Generados + 1;
         END
 
         SET @Inicio = DATEADD(MINUTE, @Minutos, @Inicio)
     END
+    SELECT @Generados AS Generados
 END
 GO
 
@@ -981,5 +983,103 @@ BEGIN
         SELECT 1 FROM TURNO
         WHERE IdHorario = @IdHorario
     )
+END
+GO
+
+--RF-26
+-- REGISTRAR ATENCION
+CREATE OR ALTER PROC USP_RegistrarAtencion
+    @IdCita INT,
+    @FechaAtencion DATE,
+    @Motivo VARCHAR(500),
+    @IdAtencion INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @IdAtencion = NULL;
+
+    UPDATE CITA
+    SET Estado = 'ATENDIDA'
+    WHERE IdCita = @IdCita
+      AND Estado IN ('PROGRAMADA', 'CONFIRMADA')
+      AND NOT EXISTS (
+          SELECT IdAtencion FROM ATENCION WHERE IdCita = @IdCita
+      );
+
+    IF @@ROWCOUNT > 0
+    BEGIN
+        INSERT INTO ATENCION (IdCita, FechaAtencion, Motivo)
+        VALUES (@IdCita, @FechaAtencion, @Motivo);
+
+        SET @IdAtencion = SCOPE_IDENTITY();
+    END
+END
+GO
+
+
+-- ASOCIAR DIAGNOSTICO
+CREATE OR ALTER PROC USP_AgregarDiagnosticoAtencion
+    @IdAtencion INT,
+    @IdDiagnostico INT
+AS
+BEGIN
+    INSERT INTO ATENCION_DIAGNOSTICO (IdAtencion, IdDiagnostico)
+    VALUES (@IdAtencion, @IdDiagnostico)
+END
+GO
+
+CREATE OR ALTER PROC USP_RegistrarReceta
+    @IdAtencion INT,
+    @FechaReceta DATE,
+    @IdReceta INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO RECETA (IdAtencion, FechaReceta)
+    VALUES (@IdAtencion, @FechaReceta)
+
+    SET @IdReceta = SCOPE_IDENTITY()
+END
+GO
+
+-- REGISTRAR MEDICAMENTO DE LA RECETA
+CREATE OR ALTER PROC USP_RegistrarDetalleReceta
+    @IdReceta INT,
+    @IdMedicamento INT,
+    @Dosis VARCHAR(100),
+    @Frecuencia VARCHAR(100),
+    @Duracion INT
+AS
+BEGIN
+    INSERT INTO DETALLE_RECETA
+        (IdReceta, IdMedicamento, Dosis, Frecuencia, Duracion)
+    VALUES
+        (@IdReceta, @IdMedicamento, @Dosis, @Frecuencia, @Duracion);
+END
+GO
+
+-- CONSULTAR ATENCION DE UNA CITA
+CREATE OR ALTER PROC USP_ObtenerAtencionPorCita
+    @IdCita INT
+AS
+BEGIN
+    SELECT IdAtencion, FechaAtencion, Motivo
+    FROM ATENCION
+    WHERE IdCita = @IdCita;
+END
+GO
+
+-- CONSULTAR MEDICAMENTOS RECETADOS
+CREATE OR ALTER PROC USP_ListarRecetaPorAtencion
+    @IdAtencion INT
+AS
+BEGIN
+    SELECT m.Descripcion, d.Dosis, d.Frecuencia, d.Duracion
+    FROM RECETA r
+    INNER JOIN DETALLE_RECETA d ON r.IdReceta = d.IdReceta
+    INNER JOIN MEDICAMENTO m ON d.IdMedicamento = m.IdMedicamento
+    WHERE r.IdAtencion = @IdAtencion
+    ORDER BY d.IdDetalleReceta;
 END
 GO

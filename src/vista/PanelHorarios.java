@@ -383,6 +383,7 @@ public class PanelHorarios extends JPanel {
     }
 
     // EDITAR HORARIO
+    //RF-12
     private void editarHorario() {
         Horario h = obtenerHorarioSeleccionado();
 

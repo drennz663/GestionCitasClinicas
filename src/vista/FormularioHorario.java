@@ -155,17 +155,6 @@ public class FormularioHorario extends JDialog {
         }
     }
 
-    // BUSCAR MEDICO
-    private void buscarMedico() {
-        SelectorPersona<Medico> selector = new SelectorPersona<>(this, "Seleccionar medico", medicos);
-        selector.setVisible(true);
-
-        if (selector.getSeleccionado() != null) {
-            medicoSeleccionado = selector.getSeleccionado();
-            txtMedico.setText(medicoSeleccionado.getNombreCompleto());
-        }
-    }
-
     // CARGAR DATOS AL EDITAR
     private void cargarDatos() {
         medicoSeleccionado = horario.getMedico();
