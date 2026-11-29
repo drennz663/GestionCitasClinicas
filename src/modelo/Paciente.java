@@ -84,46 +84,21 @@ public class Paciente extends Persona {
         this.seguro = seguro;
     }
 
-    public void actualizarDatos(String nuevaDireccion, Seguro nuevoSeguro) {
-        if (nuevaDireccion != null && !nuevaDireccion.isBlank()) {
-            setDireccion(nuevaDireccion);
-        }
 
-        if (nuevoSeguro != null) {
-            setSeguro(nuevoSeguro);
-        }
-    }
 
     @Override
-    public void mostrarInformacion() {
-        System.out.println("\n======= DATOS DEL PACIENTE =======");
-        super.mostrarInformacion();
-        System.out.println("Direccion: " + getDireccion());
-        System.out.println("Telefono: " + getTelefono());
-        System.out.println("Correo: " + getCorreo());
-        System.out.println("Seguro: " + getSeguro().getNombreSeguro());
-        System.out.println("==================================");
+    public String mostrarInformacion() {
+        return "REPORTE DE PACIENTE\n"
+             + "----------------------------------------\n"
+             + super.mostrarInformacion()
+             + "\nDireccion: " + getDireccion()
+             + "\nTelefono: " + getTelefono()
+             + "\nCorreo: " + getCorreo()
+             + "\nSeguro: " + getSeguro().getNombreSeguro();
     }
     
-    public static Paciente obtenerPacientePorDNI(List<Paciente> pacientes, String dni) {
-        for (Paciente p : pacientes) {
-            if (p.getDni().equals(dni))
-                return p;
-        }
-        return null;
-    }
-    
-    public static List<Paciente> buscarPacientes(List<Paciente> pacientes, String texto) {
-        List<Paciente> encontrados = new ArrayList<>();
-        texto = texto.trim().toLowerCase();
 
-        for (Paciente p : pacientes) {
-            if (p.getDni().contains(texto) || p.getNombreCompleto().toLowerCase().contains(texto)) {
-                encontrados.add(p);
-            }
-        }
-        return encontrados;
-    }
+
     
     public static Paciente obtenerPacientePorId(List<Paciente> pacientes, int id) {
         for (Paciente p : pacientes) {

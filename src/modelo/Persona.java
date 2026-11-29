@@ -103,11 +103,11 @@ public abstract class Persona implements Consultable{
     }
 
     @Override
-    public void mostrarInformacion() {
-        System.out.println("DNI: " + getDni());
-        System.out.println("Nombre Completo: " + getNombreCompleto());
-        System.out.println("Fecha de Nacimiento: " + getFechaNacimiento());
-        System.out.println("Sexo: " + getSexo());
+    public String mostrarInformacion() {
+        return "DNI: " + getDni()
+             + "\nNombre completo: " + getNombreCompleto()
+             + "\nFecha de nacimiento: " + getFechaNacimiento()
+             + "\nSexo: " + getSexo();
     }
     
     public static <T extends Persona> List<T> buscarPersonas(List<T> personas, String texto) {

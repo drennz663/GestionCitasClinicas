@@ -409,7 +409,7 @@ BEGIN
     SELECT p.*, s.NombreSeguro
     FROM PACIENTE p
     INNER JOIN SEGURO s ON p.IdSeguro = s.IdSeguro
-    ORDER BY p.IdPaciente;
+    ORDER BY p.Nombres;
 END;
 GO
 

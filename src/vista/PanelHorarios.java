@@ -128,7 +128,7 @@ public class PanelHorarios extends JPanel {
         JButton btnGenerar = new JButton("Generar turnos", Iconos.cargar("calendar-plus"));
         JButton btnRecargarTurnos = new JButton(Iconos.cargar("refresh-cw"));
 
-        btnGenerar.setPreferredSize(new Dimension(120, 28));
+        btnGenerar.setPreferredSize(new Dimension(145, 28));
         btnRecargarTurnos.setPreferredSize(new Dimension(42, 28));
         btnRecargarTurnos.setToolTipText("Recargar turnos");
 

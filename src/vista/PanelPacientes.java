@@ -14,6 +14,7 @@ import util.Iconos;
 import util.Tablas;
 import util.Mensajes;
 import util.Placeholder;
+import interfaces.Consultable;
 
 public class PanelPacientes extends JPanel {
 
@@ -43,11 +44,14 @@ public class PanelPacientes extends JPanel {
         JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
         JButton btnEditar = new JButton("Editar", Iconos.cargar("pencil"));
         JButton btnEliminar = new JButton("Eliminar", Iconos.cargar("trash-2"));
+        JButton btnReporte = new JButton("Reporte", Iconos.cargar("file-text"));
         JButton btnRecargar = new JButton(Iconos.cargar("refresh-cw"));
+
 
         btnAgregar.setPreferredSize(new Dimension(110, 28));
         btnEditar.setPreferredSize(new Dimension(100, 28));
         btnEliminar.setPreferredSize(new Dimension(110, 28));
+        btnReporte.setPreferredSize(new Dimension(110, 28));
         btnRecargar.setPreferredSize(new Dimension(42, 28));
         btnRecargar.setToolTipText("Recargar lista de pacientes");
 
@@ -56,8 +60,10 @@ public class PanelPacientes extends JPanel {
         botones.add(btnAgregar);
         botones.add(btnEditar);
         botones.add(btnEliminar);
+        botones.add(btnReporte);
         botones.add(btnRecargar);
 
+        
         JPanel herramientas = new JPanel(new BorderLayout(10, 0));
         herramientas.setOpaque(false);
         herramientas.add(buscador, BorderLayout.WEST);
@@ -91,6 +97,10 @@ public class PanelPacientes extends JPanel {
         btnEditar.addActionListener(e -> editarPaciente());
         btnEliminar.addActionListener(e -> eliminarPaciente());
         btnRecargar.addActionListener(e -> cargarPacientes());
+        btnReporte.addActionListener(e -> verReporte());
+       
+        
+        
 
         txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { mostrarPacientes(); }
@@ -179,5 +189,35 @@ public class PanelPacientes extends JPanel {
         formulario.setVisible(true);
         if (formulario.isGuardado()) cargarPacientes();
     }
+    
+	private void verReporte() {
+		try {
+			List<Paciente> pacientes = PacienteDAO.listar();
 
+			StringBuilder reporte = new StringBuilder();
+			reporte.append("REPORTE GENERAL DE PACIENTES\n");
+			reporte.append("========================================\n");
+			reporte.append("Total de pacientes: ").append(pacientes.size()).append("\n\n");
+
+			for (Paciente paciente : pacientes) {
+				Consultable consultable = paciente;
+				reporte.append(consultable.mostrarInformacion());
+				reporte.append("\n----------------------------------------\n\n");
+			}
+
+			JTextArea txtReporte = new JTextArea(reporte.toString());
+			txtReporte.setEditable(false);
+			txtReporte.setFont(new Font("Monospaced", Font.PLAIN, 13));
+			txtReporte.setMargin(new Insets(15, 15, 15, 15));
+			txtReporte.setCaretPosition(0);
+
+			JScrollPane scroll = new JScrollPane(txtReporte);
+			scroll.setPreferredSize(new Dimension(600, 450));
+
+			Mensajes.reporte(this, scroll, "Reporte general de pacientes");
+
+		} catch (Exception e) {
+			Mensajes.error(this, "Error al generar reporte: " + e.getMessage());
+		}
+	}
 }

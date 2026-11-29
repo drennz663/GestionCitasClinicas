@@ -32,7 +32,7 @@ public class PanelDiagnosticos extends JPanel {
     //RF - 31
     private JTable tabla;
 
-    public PanelDiagnosticos() {
+    public PanelDiagnosticos() { 
         setLayout(new BorderLayout(10, 15));
         setBackground(new Color(245, 248, 250));
         setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
@@ -120,7 +120,14 @@ public class PanelDiagnosticos extends JPanel {
         btnRecargar.setToolTipText("Recargar atenciones");
 
         JPanel selector = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        selector.add(util.Formularios.campo("Atencion", cboAtenciones));
+
+        JPanel campoAtencion = util.Formularios.campo("Atencion", cboAtenciones);
+        campoAtencion.setPreferredSize(new Dimension(550, 65));
+        campoAtencion.setMaximumSize(new Dimension(550, 65));
+
+        cboAtenciones.setPreferredSize(new Dimension(550, 30));
+
+        selector.add(campoAtencion);
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 18));
         botones.add(btnConsultar);
         botones.add(btnRecargar);
