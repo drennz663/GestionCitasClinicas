@@ -787,3 +787,65 @@ BEGIN
 END
 GO
         
+CREATE OR ALTER PROC USP_ListarAtencionesResumen
+AS
+BEGIN
+    SET NOCOUNT ON;
+SELECT a.IdAtencion,
+       a.FechaAtencion,
+       a.Motivo,
+       p.DNI,
+       p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno AS Paciente
+FROM ATENCION a
+         INNER JOIN CITA c ON a.IdCita = c.IdCita
+         INNER JOIN PACIENTE p ON c.IdPaciente = p.IdPaciente
+ORDER BY a.FechaAtencion DESC, a.IdAtencion DESC;
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarDiagnosticosPorAtencion
+    @IdAtencion INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+SELECT d.IdDiagnostico, d.Descripcion, d.TipoDiagnostico
+FROM ATENCION_DIAGNOSTICO ad
+         INNER JOIN DIAGNOSTICO d ON ad.IdDiagnostico = d.IdDiagnostico
+WHERE ad.IdAtencion = @IdAtencion
+ORDER BY d.IdDiagnostico;
+END
+GO
+
+
+CREATE OR ALTER PROC USP_ListarRecetasPorDni
+    @DNI VARCHAR(8)
+AS
+BEGIN
+    SET NOCOUNT ON;
+SELECT r.IdReceta, r.FechaReceta, m.Descripcion, dr.Dosis, dr.Frecuencia, dr.Duracion
+FROM PACIENTE p
+         INNER JOIN CITA c ON c.IdPaciente = p.IdPaciente
+         INNER JOIN ATENCION a ON a.IdCita = c.IdCita
+         INNER JOIN RECETA r ON r.IdAtencion = a.IdAtencion
+         INNER JOIN DETALLE_RECETA dr ON dr.IdReceta = r.IdReceta
+         INNER JOIN MEDICAMENTO m ON m.IdMedicamento = dr.IdMedicamento
+WHERE p.DNI = @DNI
+ORDER BY r.FechaReceta DESC, r.IdReceta DESC, dr.IdDetalleReceta;
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarMedicamentosPorAtencion
+    @IdAtencion INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+SELECT r.IdReceta, r.FechaReceta, m.Descripcion, dr.Dosis, dr.Frecuencia, dr.Duracion
+FROM RECETA r
+         INNER JOIN DETALLE_RECETA dr ON dr.IdReceta = r.IdReceta
+         INNER JOIN MEDICAMENTO m ON m.IdMedicamento = dr.IdMedicamento
+WHERE r.IdAtencion = @IdAtencion
+ORDER BY r.IdReceta, dr.IdDetalleReceta;
+END
+GO
+
+
