@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import conexion.Conexion;
+import modelo.Atencion;
 import modelo.Diagnostico;
 
 public class DiagnosticoDAO {
@@ -104,6 +105,17 @@ public class DiagnosticoDAO {
 
             int filas = cs.executeUpdate();
             return filas > 0;
+        }
+    }
+    
+    // RF-32: ASOCIAR DIAGNOSTICOS A UNA ATENCION
+    public static void agregarDiagnostico(Connection cn, Atencion atencion) throws SQLException {
+        for (Diagnostico d : atencion.getDiagnosticos()) {
+            try (CallableStatement cs = cn.prepareCall("{call USP_AgregarDiagnosticoAtencion(?,?)}")) {
+                cs.setInt(1, atencion.getIdAtencion());
+                cs.setInt(2, d.getIdDiagnostico());
+                cs.execute();
+            }
         }
     }
 }

@@ -29,8 +29,10 @@ public class HistorialDAO {
 
                     // Crear objeto Paciente
                     Paciente paciente = new Paciente();
+                    paciente.setDni(rs.getString("DNI"));
                     paciente.setNombres(rs.getString("Nombres"));
-
+                    paciente.setApellidoPaterno(rs.getString("ApellidoPaterno"));
+                    paciente.setApellidoMaterno(rs.getString("ApellidoMaterno"));
                     hc = new HistorialClinico(
                             paciente,
                             rs.getTimestamp("FechaCreacion").toLocalDateTime(),

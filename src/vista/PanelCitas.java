@@ -20,6 +20,7 @@ import util.Iconos;
 import util.Tablas;
 import util.Mensajes;
 import util.Placeholder;
+import interfaces.Reporteable;
 
 public class PanelCitas extends JPanel {
     private static final long serialVersionUID = 1L;
@@ -66,8 +67,10 @@ public class PanelCitas extends JPanel {
         });
         // BOTON AGREGAR
         JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
-        btnAgregar.setPreferredSize(new Dimension(110, 28));
+        JButton btnRecargar = new JButton("", Iconos.cargar("refresh-cw"));
 
+        btnAgregar.setPreferredSize(new Dimension(110, 28));
+        btnRecargar.setPreferredSize(new Dimension(42, 28));
         // PANEL SUPERIOR
         JPanel superior = new JPanel(new BorderLayout(10, 15));
         superior.setOpaque(false);
@@ -154,8 +157,13 @@ public class PanelCitas extends JPanel {
         panelCitas.setBackground(getBackground());
         JPanel barraMes = new JPanel(new BorderLayout());
         barraMes.setOpaque(false);
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        botones.setOpaque(false);
+        botones.add(btnAgregar);
+        botones.add(btnRecargar);
+
         barraMes.add(filaMes, BorderLayout.WEST);
-        barraMes.add(btnAgregar, BorderLayout.EAST);
+        barraMes.add(botones, BorderLayout.EAST);
         panelCitas.add(barraMes, BorderLayout.NORTH);
         panelCitas.add(new JScrollPane(tablaCitas), BorderLayout.CENTER);
         // DIVIDIR LAS TABLAS
@@ -191,6 +199,7 @@ public class PanelCitas extends JPanel {
         cbConsultorio.addActionListener(e -> mostrarCitas());
         cbEstado.addActionListener(e -> mostrarCitas());
         btnAgregar.addActionListener(e -> agregarCita());
+        btnRecargar.addActionListener(e -> cargarCitas());
         cargarConsultorios();
         cargarCitas();
     }
@@ -330,17 +339,29 @@ public class PanelCitas extends JPanel {
 
     // ABRIR FORMULARIO
     private void abrirFormulario(Cita cita) {
-        FormularioCita formulario = new FormularioCita(SwingUtilities.getWindowAncestor(this), cita, pacientes,
-                medicos);
+        FormularioCita formulario = new FormularioCita(SwingUtilities.getWindowAncestor(this), cita, pacientes, medicos);
         formulario.setVisible(true);
         if (formulario.isGuardado())
             cargarCitas();
     }
 
-    // AGREGAR CITA
-    private void agregarCita() {
-        abrirFormulario(null);
-    }
+	// AGREGAR CITA
+	private void agregarCita() {
+		Paciente paciente = obtenerPacienteSeleccionado();
+
+		if (paciente == null) {
+			Mensajes.advertencia(this, "Seleccione un paciente");
+			return;
+		}
+
+		FormularioCita formulario = new FormularioCita(SwingUtilities.getWindowAncestor(this), null, pacientes, medicos);
+
+		formulario.seleccionarPaciente(paciente);
+		formulario.setVisible(true);
+
+		if (formulario.isGuardado())
+			cargarCitas();
+	}
 
     // EDITAR CITA
     private void editarCita() {
@@ -449,7 +470,7 @@ public class PanelCitas extends JPanel {
             cargarCitas();
     }
 
-    // BOTONES SEGUN EL ESTADO DE LA CITA
+	// BOTONES SEGUN EL ESTADO DE LA CITA
 	private JPanel crearAcciones(int fila) {
 		JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 3, 2));
 		panel.setOpaque(true);
@@ -470,22 +491,36 @@ public class PanelCitas extends JPanel {
 		String estado = cita.getEstado();
 
 		if (estado.equals("PROGRAMADA") || estado.equals("CONFIRMADA")) {
-			botonAccion(panel, "pencil", "Editar", () -> editarCita());
-			botonAccion(panel, "stethoscope", "Atender", () -> atenderCita());
 
+			LocalDateTime ahora = LocalDateTime.now();
+			LocalDateTime inicioCita = LocalDateTime.of(cita.getFecha(), cita.getHora());
 			LocalDateTime finCita = LocalDateTime.of(cita.getFecha(), cita.getTurno().getHoraFin());
 
-			if (!finCita.isAfter(LocalDateTime.now())) {
-				botonAccion(panel, "user-x", "No asistio", () -> marcarNoAsistio());
-			} else {
+			// EDITAR
+			botonAccion(panel, "pencil", "Editar", () -> editarCita());
+
+			// ATENDER: DESDE LA HORA DE INICIO
+			if (!ahora.isBefore(inicioCita)) {
+				botonAccion(panel, "stethoscope", "Atender", () -> atenderCita());
+			}
+
+			// CANCELAR: ANTES DE FINALIZAR LA CITA
+			if (ahora.isBefore(finCita)) {
 				botonAccion(panel, "circle-x", "Cancelar", () -> cancelarCita());
+			}
+
+			// NO ASISTIO: CUANDO FINALIZA LA CITA
+			if (!ahora.isBefore(finCita)) {
+				botonAccion(panel, "user-x", "No asistio", () -> marcarNoAsistio());
 			}
 
 		} else if (estado.equals("CANCELADA")) {
 			botonAccion(panel, "eye", "Ver motivo", () -> verMotivo());
+
 		} else if (estado.equals("ATENDIDA")) {
 			botonAccion(panel, "eye", "Ver atencion", () -> verAtencion());
 		}
+
 		return panel;
 	}
 
@@ -525,11 +560,12 @@ public class PanelCitas extends JPanel {
 				Mensajes.advertencia(this, "No existe atencion registrada");
 				return;
 			}
-			StringBuilder texto = new StringBuilder(
-					"Fecha: " + a.getFechaAtencion() + "\nMotivo: " + a.getMotivo() + "\n\nDiagnosticos:");
+			Reporteable reporteable = a;
+			StringBuilder texto = new StringBuilder(reporteable.generarReporte());
+
+			texto.append("\n\nDiagnosticos:");
 			for (modelo.Diagnostico d : dao.DiagnosticoDAO.listarPorAtencion(a.getIdAtencion()))
 				texto.append("\n- ").append(d.getDescripcion());
-
 			// RF-34: receta de la atencion
 			texto.append("\n\nReceta medica:");
 			List<String> medicamentos = dao.RecetaDAO.listarPorAtencion(a.getIdAtencion());
@@ -539,15 +575,21 @@ public class PanelCitas extends JPanel {
 				for (String linea : medicamentos)
 					texto.append("\n- ").append(linea);
 			}
-
-			JTextArea area = new JTextArea(texto.toString(), 12, 42);
+			JTextArea area = new JTextArea(texto.toString());
 			area.setEditable(false);
+			area.setFont(new Font("Monospaced", Font.PLAIN, 13));
+			area.setMargin(new Insets(15, 15, 15, 15));
 			area.setLineWrap(true);
 			area.setWrapStyleWord(true);
-			JOptionPane.showMessageDialog(this, new JScrollPane(area), "Atencion medica",
-					JOptionPane.INFORMATION_MESSAGE);
+			area.setCaretPosition(0);
+
+			JScrollPane scroll = new JScrollPane(area);
+			scroll.setPreferredSize(new Dimension(400, 350));
+
+			Mensajes.reporte(this, scroll, "Atencion medica");
 		} catch (Exception e) {
 			Mensajes.error(this, "Error al consultar: " + e.getMessage());
 		}
 	}
+
 }
