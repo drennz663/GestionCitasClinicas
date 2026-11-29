@@ -998,20 +998,20 @@ BEGIN
     SET NOCOUNT ON;
     SET @IdAtencion = NULL;
 
-    UPDATE CITA
-    SET Estado = 'ATENDIDA'
-    WHERE IdCita = @IdCita
-      AND Estado IN ('PROGRAMADA', 'CONFIRMADA')
-      AND NOT EXISTS (
-          SELECT IdAtencion FROM ATENCION WHERE IdCita = @IdCita
-      );
-
-    IF @@ROWCOUNT > 0
+    IF EXISTS (
+        SELECT IdCita FROM CITA
+        WHERE IdCita = @IdCita
+          AND Estado IN ('PROGRAMADA', 'CONFIRMADA'))
     BEGIN
+        --RF-27
         INSERT INTO ATENCION (IdCita, FechaAtencion, Motivo)
         VALUES (@IdCita, @FechaAtencion, @Motivo);
 
         SET @IdAtencion = SCOPE_IDENTITY();
+
+        UPDATE CITA
+        SET Estado = 'ATENDIDA'
+        WHERE IdCita = @IdCita
     END
 END
 GO
@@ -1028,36 +1028,7 @@ BEGIN
 END
 GO
 
-CREATE OR ALTER PROC USP_RegistrarReceta
-    @IdAtencion INT,
-    @FechaReceta DATE,
-    @IdReceta INT OUTPUT
-AS
-BEGIN
-    SET NOCOUNT ON;
 
-    INSERT INTO RECETA (IdAtencion, FechaReceta)
-    VALUES (@IdAtencion, @FechaReceta)
-
-    SET @IdReceta = SCOPE_IDENTITY()
-END
-GO
-
--- REGISTRAR MEDICAMENTO DE LA RECETA
-CREATE OR ALTER PROC USP_RegistrarDetalleReceta
-    @IdReceta INT,
-    @IdMedicamento INT,
-    @Dosis VARCHAR(100),
-    @Frecuencia VARCHAR(100),
-    @Duracion INT
-AS
-BEGIN
-    INSERT INTO DETALLE_RECETA
-        (IdReceta, IdMedicamento, Dosis, Frecuencia, Duracion)
-    VALUES
-        (@IdReceta, @IdMedicamento, @Dosis, @Frecuencia, @Duracion);
-END
-GO
 
 -- CONSULTAR ATENCION DE UNA CITA
 CREATE OR ALTER PROC USP_ObtenerAtencionPorCita
@@ -1081,5 +1052,89 @@ BEGIN
     INNER JOIN MEDICAMENTO m ON d.IdMedicamento = m.IdMedicamento
     WHERE r.IdAtencion = @IdAtencion
     ORDER BY d.IdDetalleReceta;
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarAtencionesResumen
+AS
+BEGIN
+    SET NOCOUNT ON;
+SELECT a.IdAtencion,
+       a.FechaAtencion,
+       a.Motivo,
+       p.DNI,
+       p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno AS Paciente
+FROM ATENCION a
+         INNER JOIN CITA c ON a.IdCita = c.IdCita
+         INNER JOIN PACIENTE p ON c.IdPaciente = p.IdPaciente
+ORDER BY a.FechaAtencion DESC, a.IdAtencion DESC;
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarDiagnosticosPorAtencion
+    @IdAtencion INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+SELECT d.IdDiagnostico, d.Descripcion, d.TipoDiagnostico
+FROM ATENCION_DIAGNOSTICO ad
+         INNER JOIN DIAGNOSTICO d ON ad.IdDiagnostico = d.IdDiagnostico
+WHERE ad.IdAtencion = @IdAtencion
+ORDER BY d.IdDiagnostico;
+END
+GO
+
+
+CREATE OR ALTER PROC USP_ListarRecetasPorDni
+    @DNI VARCHAR(8)
+AS
+BEGIN
+    SET NOCOUNT ON;
+SELECT r.IdReceta, r.FechaReceta, m.Descripcion, dr.Dosis, dr.Frecuencia, dr.Duracion
+FROM PACIENTE p
+         INNER JOIN CITA c ON c.IdPaciente = p.IdPaciente
+         INNER JOIN ATENCION a ON a.IdCita = c.IdCita
+         INNER JOIN RECETA r ON r.IdAtencion = a.IdAtencion
+         INNER JOIN DETALLE_RECETA dr ON dr.IdReceta = r.IdReceta
+         INNER JOIN MEDICAMENTO m ON m.IdMedicamento = dr.IdMedicamento
+WHERE p.DNI = @DNI
+ORDER BY r.FechaReceta DESC, r.IdReceta DESC, dr.IdDetalleReceta;
+END
+GO
+
+CREATE OR ALTER PROC USP_ListarMedicamentosPorAtencion
+    @IdAtencion INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+SELECT r.IdReceta, r.FechaReceta, m.Descripcion, dr.Dosis, dr.Frecuencia, dr.Duracion
+FROM RECETA r
+         INNER JOIN DETALLE_RECETA dr ON dr.IdReceta = r.IdReceta
+         INNER JOIN MEDICAMENTO m ON m.IdMedicamento = dr.IdMedicamento
+WHERE r.IdAtencion = @IdAtencion
+ORDER BY r.IdReceta, dr.IdDetalleReceta;
+END
+GO
+
+
+
+CREATE OR ALTER PROC USP_MarcarNoAsistio
+    @IdCita INT
+AS
+BEGIN
+    UPDATE CITA
+    SET Estado = 'NO ASISTIO'
+    WHERE IdCita = @IdCita
+      AND Estado IN ('PROGRAMADA', 'CONFIRMADA')
+      AND EXISTS (
+          SELECT t.IdTurno
+          FROM TURNO t
+          WHERE t.IdTurno = CITA.IdTurno
+            AND DATEADD(
+                SECOND,
+                DATEDIFF(SECOND, CAST('00:00:00' AS TIME), t.HoraFin),
+                CAST(t.Fecha AS DATETIME2)
+            ) < SYSDATETIME()
+      );
 END
 GO

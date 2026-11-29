@@ -113,5 +113,11 @@ public class CitaDAO {
     }
     
 
-    
+    public static void marcarNoAsistio(int idCita) throws SQLException {
+        try (Connection cn = Conexion.conectar();
+             CallableStatement cs = cn.prepareCall("{call USP_MarcarNoAsistio(?)}")) {
+            cs.setInt(1, idCita);
+            cs.execute();
+        }
+    }
 }

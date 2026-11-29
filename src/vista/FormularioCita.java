@@ -16,299 +16,316 @@ import dao.TurnoDAO;
 
 public class FormularioCita extends JDialog {
 
-    private static final long serialVersionUID = 1L;
-    private JTextField txtPaciente = new JTextField();
-    private JTextField txtMedico = new JTextField();
-    private JTextField txtFecha = new JTextField();
-    private JComboBox<Consultorio> cbConsultorio = new JComboBox<>();
-    private JComboBox<Turno> cbTurno = new JComboBox<>();
-    private JComboBox<String> cbEstado = new JComboBox<>(new String[]{"PROGRAMADA", "CONFIRMADA"});
+	private static final long serialVersionUID = 1L;
+	private JTextField txtPaciente = new JTextField();
+	private JTextField txtMedico = new JTextField();
+	private JTextField txtFecha = new JTextField();
+	private JComboBox<Consultorio> cbConsultorio = new JComboBox<>();
+	private JComboBox<Turno> cbTurno = new JComboBox<>();
+	private JComboBox<String> cbEstado = new JComboBox<>(new String[] { "PROGRAMADA", "CONFIRMADA" });
 
-    private List<Paciente> pacientes;
-    private List<Medico> medicos = new ArrayList<>();
-    private Paciente pacienteSeleccionado;
-    private Medico medicoSeleccionado;
-    private Cita cita;
-    private boolean guardado = false;
-    private int idMedicoBuscado = -1;
-    private int idConsultorioBuscado = -1;
-    private LocalDate fechaBuscada;
+	private List<Paciente> pacientes;
+	private List<Medico> medicos = new ArrayList<>();
+	private Paciente pacienteSeleccionado;
+	private Medico medicoSeleccionado;
+	private Cita cita;
+	private boolean guardado = false;
+	private int idMedicoBuscado = -1;
+	private int idConsultorioBuscado = -1;
+	private LocalDate fechaBuscada;
 
-    public FormularioCita(Window padre, Cita cita, List<Paciente> pacientes, List<Medico> medicos) {
-        super(padre, cita == null ? "Agregar Cita" : "Editar Cita", ModalityType.APPLICATION_MODAL);
-        this.cita = cita;
-        this.pacientes = pacientes;
+	public FormularioCita(Window padre, Cita cita, List<Paciente> pacientes, List<Medico> medicos) {
+		super(padre, cita == null ? "Agregar Cita" : "Editar Cita", ModalityType.APPLICATION_MODAL);
+		this.cita = cita;
+		this.pacientes = pacientes;
 
-        for (Medico m : medicos) {
-            if (m.isActivo() || (cita != null && m.getIdMedico() == cita.getMedico().getIdMedico())) {
-                this.medicos.add(m);
-            }
-        }
+		for (Medico m : medicos) {
+			if (m.isActivo() || (cita != null && m.getIdMedico() == cita.getMedico().getIdMedico())) {
+				this.medicos.add(m);
+			}
+		}
 
-        setSize(700, 480);
-        setMinimumSize(new Dimension(650, 440));
-        setLocationRelativeTo(padre);
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setLayout(new BorderLayout());
+		setSize(700, 520);
+		setMinimumSize(new Dimension(650, 480));
+		setLocationRelativeTo(padre);
+		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+		setLayout(new BorderLayout());
 
-        // ENCABEZADO
-        JPanel encabezado = new JPanel(new GridLayout(2, 1, 5, 5));
-        encabezado.setBorder(BorderFactory.createEmptyBorder(20, 25, 15, 25));
-        JLabel titulo = new JLabel(cita == null ? "Registrar cita" : "Editar cita");
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 20));
-        encabezado.add(titulo);
-        encabezado.add(new JLabel("Complete los datos obligatorios (*)"));
-        add(encabezado, BorderLayout.NORTH);
+		// ENCABEZADO
+		JPanel encabezado = new JPanel(new GridLayout(2, 1, 5, 5));
+		encabezado.setBorder(BorderFactory.createEmptyBorder(20, 25, 15, 25));
+		JLabel titulo = new JLabel(cita == null ? "Registrar cita" : "Editar cita");
+		titulo.setFont(new Font("SansSerif", Font.BOLD, 20));
+		encabezado.add(titulo);
+		encabezado.add(new JLabel("Complete los datos obligatorios (*)"));
+		add(encabezado, BorderLayout.NORTH);
 
-        // CAMPOS
-        txtPaciente.setEditable(false);
-        txtMedico.setEditable(false);
+		// CAMPOS
+		txtPaciente.setEditable(false);
+		txtMedico.setEditable(false);
 
-        JButton btnPaciente = new JButton("Buscar");
-        JButton btnMedico = new JButton("Buscar");
-        JButton btnTurnos = new JButton("Buscar");
+		JButton btnPaciente = new JButton("Buscar");
+		JButton btnMedico = new JButton("Buscar");
+		JButton btnTurnos = new JButton("Buscar");
 
-        JPanel campoPaciente = new JPanel(new BorderLayout(5, 0));
-        campoPaciente.add(txtPaciente, BorderLayout.CENTER);
-        campoPaciente.add(btnPaciente, BorderLayout.EAST);
+		JPanel campoPaciente = new JPanel(new BorderLayout(5, 0));
+		campoPaciente.add(txtPaciente, BorderLayout.CENTER);
+		campoPaciente.add(btnPaciente, BorderLayout.EAST);
 
-        JPanel campoMedico = new JPanel(new BorderLayout(5, 0));
-        campoMedico.add(txtMedico, BorderLayout.CENTER);
-        campoMedico.add(btnMedico, BorderLayout.EAST);
+		JPanel campoMedico = new JPanel(new BorderLayout(5, 0));
+		campoMedico.add(txtMedico, BorderLayout.CENTER);
+		campoMedico.add(btnMedico, BorderLayout.EAST);
 
-        // FORMULARIO
-        JPanel contenido = new JPanel();
-        contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
-        contenido.setBorder(BorderFactory.createEmptyBorder(5, 25, 15, 25));
-        contenido.add(Formularios.seccion("Datos de la cita"));
-        contenido.add(Formularios.campo("Paciente *", campoPaciente));
-        contenido.add(Formularios.campo("Medico *", campoMedico));
-        contenido.add(Formularios.fila("Consultorio *", cbConsultorio, "Fecha (AAAA-MM-DD) *", txtFecha));
+		// FORMULARIO
+		JPanel contenido = new JPanel();
+		contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
+		contenido.setBorder(BorderFactory.createEmptyBorder(5, 25, 15, 25));
+		contenido.add(Formularios.seccion("Datos de la cita"));
+		contenido.add(Formularios.campo("Paciente *", campoPaciente));
+		contenido.add(Formularios.campo("Medico *", campoMedico));
+		contenido.add(Formularios.fila("Consultorio *", cbConsultorio, "Fecha (AAAA-MM-DD) *", txtFecha));
 
-        JPanel campoTurno = new JPanel(new BorderLayout(5, 0));
-        campoTurno.add(cbTurno, BorderLayout.CENTER);
-        campoTurno.add(btnTurnos, BorderLayout.EAST);
+		JPanel campoTurno = new JPanel(new BorderLayout(5, 0));
+		campoTurno.add(cbTurno, BorderLayout.CENTER);
+		campoTurno.add(btnTurnos, BorderLayout.EAST);
 
-        contenido.add(Formularios.fila("Turno *", campoTurno, "Estado *", cbEstado));
+		contenido.add(Formularios.fila("Turno *", campoTurno, "Estado *", cbEstado));
 
-        JScrollPane scroll = new JScrollPane(contenido);
-        scroll.setBorder(null);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
-        add(scroll, BorderLayout.CENTER);
+		JScrollPane scroll = new JScrollPane(contenido);
+		scroll.setBorder(null);
+		scroll.getVerticalScrollBar().setUnitIncrement(16);
+		add(scroll, BorderLayout.CENTER);
 
-        // MOSTRAR CONSULTORIOS Y TURNOS
-        cbConsultorio.setRenderer((lista, valor, indice, seleccionado, foco) -> {
-            JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                .getListCellRendererComponent(lista, valor, indice, seleccionado, foco);
-            if (valor != null) lbl.setText(valor.getNombre() + " - " + valor.getDistrito());
-            return lbl;
-        });
+		// MOSTRAR CONSULTORIOS Y TURNOS
+		cbConsultorio.setRenderer((lista, valor, indice, seleccionado, foco) -> {
+			JLabel lbl = (JLabel) new DefaultListCellRenderer().getListCellRendererComponent(lista, valor, indice,
+					seleccionado, foco);
+			if (valor != null)
+				lbl.setText(valor.getNombre() + " - " + valor.getDistrito());
+			return lbl;
+		});
 
-        cbTurno.setRenderer((lista, valor, indice, seleccionado, foco) -> {
-            JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                .getListCellRendererComponent(lista, valor, indice, seleccionado, foco);
-            if (valor != null) lbl.setText(valor.getHoraInicio() + " - " + valor.getHoraFin());
-            return lbl;
-        });
+		cbTurno.setRenderer((lista, valor, indice, seleccionado, foco) -> {
+			JLabel lbl = (JLabel) new DefaultListCellRenderer().getListCellRendererComponent(lista, valor, indice,
+					seleccionado, foco);
+			if (valor != null)
+				lbl.setText(valor.getHoraInicio() + " - " + valor.getHoraFin());
+			return lbl;
+		});
 
-        // BOTONES
-        JButton btnCancelar = new JButton("Cancelar");
-        JButton btnGuardar = new JButton(cita == null ? "Guardar cita" : "Guardar cambios");
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
-        botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
-        botones.add(btnCancelar);
-        botones.add(btnGuardar);
-        add(botones, BorderLayout.SOUTH);
+		// BOTONES
+		JButton btnCancelar = new JButton("Cancelar");
+		JButton btnGuardar = new JButton(cita == null ? "Guardar cita" : "Guardar cambios");
+		JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
+		botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
+		botones.add(btnCancelar);
+		botones.add(btnGuardar);
+		add(botones, BorderLayout.SOUTH);
 
-        // CARGAR DATOS
-        cargarConsultorios();
-        if (cita == null) txtFecha.setText(LocalDate.now().toString());
-        else cargarDatos();
+		// CARGAR DATOS
+		cargarConsultorios();
+		if (cita == null)
+			txtFecha.setText(LocalDate.now().toString());
+		else
+			cargarDatos();
 
-        // EVENTOS
-        btnPaciente.addActionListener(e -> buscarPaciente());
-        btnMedico.addActionListener(e -> buscarMedico());
-        btnTurnos.addActionListener(e -> cargarTurnos(true));
-        btnCancelar.addActionListener(e -> dispose());
-        btnGuardar.addActionListener(e -> guardar());
+		// EVENTOS
+		btnPaciente.addActionListener(e -> buscarPaciente());
+		btnMedico.addActionListener(e -> buscarMedico());
+		btnTurnos.addActionListener(e -> cargarTurnos(true));
+		btnCancelar.addActionListener(e -> dispose());
+		btnGuardar.addActionListener(e -> guardar());
 
-        cbConsultorio.addActionListener(e -> limpiarTurnos());
-        txtFecha.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { limpiarTurnos(); }
-            public void removeUpdate(DocumentEvent e) { limpiarTurnos(); }
-            public void changedUpdate(DocumentEvent e) { limpiarTurnos(); }
-        });
+		cbConsultorio.addActionListener(e -> limpiarTurnos());
+		txtFecha.getDocument().addDocumentListener(new DocumentListener() {
+			public void insertUpdate(DocumentEvent e) {
+				limpiarTurnos();
+			}
 
-        getRootPane().setDefaultButton(btnGuardar);
-    }
+			public void removeUpdate(DocumentEvent e) {
+				limpiarTurnos();
+			}
 
-    // BUSCAR PACIENTE
-    private void buscarPaciente() {
-        SelectorPersona<Paciente> selector = new SelectorPersona<>(this, "Buscar paciente", pacientes);
-        selector.setVisible(true);
+			public void changedUpdate(DocumentEvent e) {
+				limpiarTurnos();
+			}
+		});
 
-        if (selector.getSeleccionado() != null) {
-            pacienteSeleccionado = selector.getSeleccionado();
-            txtPaciente.setText(pacienteSeleccionado.getNombreCompleto());
-        }
-    }
+		getRootPane().setDefaultButton(btnGuardar);
+	}
 
-    // BUSCAR MEDICO
-    private void buscarMedico() {
-        SelectorPersona<Medico> selector = new SelectorPersona<>(this, "Buscar medico", medicos);
-        selector.setVisible(true);
+	// BUSCAR PACIENTE
+	private void buscarPaciente() {
+		SelectorPersona<Paciente> selector = new SelectorPersona<>(this, "Buscar paciente", pacientes);
+		selector.setVisible(true);
 
-        if (selector.getSeleccionado() != null) {
-            medicoSeleccionado = selector.getSeleccionado();
-            txtMedico.setText(medicoSeleccionado.getNombreCompleto());
-            limpiarTurnos();
-        }
-    }
+		if (selector.getSeleccionado() != null) {
+			pacienteSeleccionado = selector.getSeleccionado();
+			txtPaciente.setText(pacienteSeleccionado.getNombreCompleto());
+		}
+	}
 
-    // CARGAR CONSULTORIOS
-    private void cargarConsultorios() {
-        try {
-            for (Consultorio c : ConsultorioDAO.listarConsultorios()) cbConsultorio.addItem(c);
-            cbConsultorio.setSelectedIndex(-1);
-        } catch (Exception e) {
-            Mensajes.error(this, "Error al cargar consultorios: " + e.getMessage());
-        }
-    }
+	// BUSCAR MEDICO
+	private void buscarMedico() {
+		SelectorPersona<Medico> selector = new SelectorPersona<>(this, "Buscar medico", medicos);
+		selector.setVisible(true);
 
-    // CARGAR DATOS AL EDITAR
-    private void cargarDatos() {
-        pacienteSeleccionado = cita.getPaciente();
-        txtPaciente.setText(pacienteSeleccionado.getNombreCompleto());
+		if (selector.getSeleccionado() != null) {
+			medicoSeleccionado = selector.getSeleccionado();
+			txtMedico.setText(medicoSeleccionado.getNombreCompleto());
+			limpiarTurnos();
+		}
+	}
 
-        medicoSeleccionado = cita.getMedico();
-        txtMedico.setText(medicoSeleccionado.getNombreCompleto());
-        txtFecha.setText(cita.getFecha().toString());
-        cbEstado.setSelectedItem(cita.getEstado());
+	// CARGAR CONSULTORIOS
+	private void cargarConsultorios() {
+		try {
+			for (Consultorio c : ConsultorioDAO.listarConsultorios())
+				cbConsultorio.addItem(c);
+			cbConsultorio.setSelectedIndex(-1);
+		} catch (Exception e) {
+			Mensajes.error(this, "Error al cargar consultorios: " + e.getMessage());
+		}
+	}
 
-        for (int i = 0; i < cbConsultorio.getItemCount(); i++) {
-            if (cbConsultorio.getItemAt(i).getIdConsultorio() == cita.getConsultorio().getIdConsultorio()) {
-                cbConsultorio.setSelectedIndex(i);
-                break;
-            }
-        }
+	// CARGAR DATOS AL EDITAR
+	private void cargarDatos() {
+		pacienteSeleccionado = cita.getPaciente();
+		txtPaciente.setText(pacienteSeleccionado.getNombreCompleto());
 
-        cargarTurnos(false);
+		medicoSeleccionado = cita.getMedico();
+		txtMedico.setText(medicoSeleccionado.getNombreCompleto());
+		txtFecha.setText(cita.getFecha().toString());
+		cbEstado.setSelectedItem(cita.getEstado());
 
-        for (int i = 0; i < cbTurno.getItemCount(); i++) {
-            if (cbTurno.getItemAt(i).getIdTurno() == cita.getTurno().getIdTurno()) {
-                cbTurno.setSelectedIndex(i);
-                break;
-            }
-        }
-    }
+		for (int i = 0; i < cbConsultorio.getItemCount(); i++) {
+			if (cbConsultorio.getItemAt(i).getIdConsultorio() == cita.getConsultorio().getIdConsultorio()) {
+				cbConsultorio.setSelectedIndex(i);
+				break;
+			}
+		}
 
-    // LIMPIAR TURNOS
-    private void limpiarTurnos() {
-        cbTurno.removeAllItems();
-        fechaBuscada = null;
-        idMedicoBuscado = -1;
-        idConsultorioBuscado = -1;
-    }
+		cargarTurnos(false);
 
-    // BUSCAR TURNOS DISPONIBLES
-    private void cargarTurnos(boolean mostrarMensajes) {
-        limpiarTurnos();
-        Consultorio consultorio = (Consultorio) cbConsultorio.getSelectedItem();
+		for (int i = 0; i < cbTurno.getItemCount(); i++) {
+			if (cbTurno.getItemAt(i).getIdTurno() == cita.getTurno().getIdTurno()) {
+				cbTurno.setSelectedIndex(i);
+				break;
+			}
+		}
+	}
 
-        if (medicoSeleccionado == null || consultorio == null) {
-            if (mostrarMensajes) Mensajes.advertencia(this, "Seleccione medico y consultorio");
-            return;
-        }
+	// LIMPIAR TURNOS
+	private void limpiarTurnos() {
+		cbTurno.removeAllItems();
+		fechaBuscada = null;
+		idMedicoBuscado = -1;
+		idConsultorioBuscado = -1;
+	}
 
-        try {
-            LocalDate fecha = LocalDate.parse(txtFecha.getText().trim());
-            if (fecha.isBefore(LocalDate.now()) && (cita == null || !fecha.equals(cita.getFecha()))) {
-                if (mostrarMensajes) Mensajes.advertencia(this, "La fecha no puede ser pasada");
-                return;
-            }
+	// BUSCAR TURNOS DISPONIBLES
+	private void cargarTurnos(boolean mostrarMensajes) {
+		limpiarTurnos();
+		Consultorio consultorio = (Consultorio) cbConsultorio.getSelectedItem();
 
-            int idActual = cita == null ? -1 : cita.getTurno().getIdTurno();
-            List<Turno> turnos = TurnoDAO.listarTurnos(medicoSeleccionado, consultorio, fecha, idActual);
+		if (medicoSeleccionado == null || consultorio == null) {
+			if (mostrarMensajes)
+				Mensajes.advertencia(this, "Seleccione medico y consultorio");
+			return;
+		}
 
-            for (Turno turno : turnos) {
-                boolean actual = turno.getIdTurno() == idActual;
-                if (actual || !fecha.atTime(turno.getHoraInicio()).isBefore(LocalDateTime.now())) {
-                    cbTurno.addItem(turno);
-                }
-            }
+		try {
+			LocalDate fecha = LocalDate.parse(txtFecha.getText().trim());
+			if (fecha.isBefore(LocalDate.now()) && (cita == null || !fecha.equals(cita.getFecha()))) {
+				if (mostrarMensajes)
+					Mensajes.advertencia(this, "La fecha no puede ser pasada");
+				return;
+			}
 
-            if (cbTurno.getItemCount() == 0) {
-                if (mostrarMensajes) Mensajes.advertencia(this, "No hay turnos disponibles");
-                return;
-            }
+			int idActual = cita == null ? -1 : cita.getTurno().getIdTurno();
+			List<Turno> turnos = TurnoDAO.listarTurnos(medicoSeleccionado, consultorio, fecha, idActual);
 
-            cbTurno.setSelectedIndex(-1);
-            idMedicoBuscado = medicoSeleccionado.getIdMedico();
-            idConsultorioBuscado = consultorio.getIdConsultorio();
-            fechaBuscada = fecha;
+			for (Turno turno : turnos) {
+				boolean actual = turno.getIdTurno() == idActual;
+				if (actual || !fecha.atTime(turno.getHoraInicio()).isBefore(LocalDateTime.now())) {
+					cbTurno.addItem(turno);
+				}
+			}
 
-        } catch (java.time.format.DateTimeParseException e) {
-            if (mostrarMensajes) Mensajes.advertencia(this, "Ingrese una fecha valida: AAAA-MM-DD");
-        } catch (Exception e) {
-            Mensajes.error(this, "Error al cargar turnos: " + e.getMessage());
-        }
-    }
+			if (cbTurno.getItemCount() == 0) {
+				if (mostrarMensajes)
+					Mensajes.advertencia(this, "No hay turnos disponibles");
+				return;
+			}
 
-    // GUARDAR CITA
-    private void guardar() {
-        Consultorio consultorio = (Consultorio) cbConsultorio.getSelectedItem();
-        Turno turno = (Turno) cbTurno.getSelectedItem();
+			cbTurno.setSelectedIndex(-1);
+			idMedicoBuscado = medicoSeleccionado.getIdMedico();
+			idConsultorioBuscado = consultorio.getIdConsultorio();
+			fechaBuscada = fecha;
 
-        if (pacienteSeleccionado == null || medicoSeleccionado == null) {
-            Mensajes.advertencia(this, "Seleccione paciente y medico");
-            return;
-        }
+		} catch (java.time.format.DateTimeParseException e) {
+			if (mostrarMensajes)
+				Mensajes.advertencia(this, "Ingrese una fecha valida: AAAA-MM-DD");
+		} catch (Exception e) {
+			Mensajes.error(this, "Error al cargar turnos: " + e.getMessage());
+		}
+	}
 
-        if (consultorio == null || turno == null || fechaBuscada == null
-                || medicoSeleccionado.getIdMedico() != idMedicoBuscado
-                || consultorio.getIdConsultorio() != idConsultorioBuscado
-                || !txtFecha.getText().trim().equals(fechaBuscada.toString())) {
-            Mensajes.advertencia(this, "Busque y seleccione un turno disponible");
-            return;
-        }
+	// GUARDAR CITA
+	private void guardar() {
+		Consultorio consultorio = (Consultorio) cbConsultorio.getSelectedItem();
+		Turno turno = (Turno) cbTurno.getSelectedItem();
 
-        boolean mismoTurno = cita != null && turno.getIdTurno() == cita.getTurno().getIdTurno();
+		if (pacienteSeleccionado == null || medicoSeleccionado == null) {
+			Mensajes.advertencia(this, "Seleccione paciente y medico");
+			return;
+		}
 
-        if (!medicoSeleccionado.isActivo() && !mismoTurno) {
-            Mensajes.advertencia(this, "El medico seleccionado esta inactivo");
-            return;
-        }
+		if (consultorio == null || turno == null || fechaBuscada == null
+				|| medicoSeleccionado.getIdMedico() != idMedicoBuscado
+				|| consultorio.getIdConsultorio() != idConsultorioBuscado
+				|| !txtFecha.getText().trim().equals(fechaBuscada.toString())) {
+			Mensajes.advertencia(this, "Busque y seleccione un turno disponible");
+			return;
+		}
 
-        if (!mismoTurno && fechaBuscada.atTime(turno.getHoraInicio()).isBefore(LocalDateTime.now())) {
-            Mensajes.advertencia(this, "El turno seleccionado ya paso");
-            return;
-        }
+		boolean mismoTurno = cita != null && turno.getIdTurno() == cita.getTurno().getIdTurno();
 
-        //RF-17
-        try {
-            if (Cita.tieneCita(CitaDAO.listar(), turno, cita == null ? 0 : cita.getIdCita())) {
-                Mensajes.advertencia(this, "El medico ya tiene una cita en ese horario");
-                return;
-            }
+		if (!medicoSeleccionado.isActivo() && !mismoTurno) {
+			Mensajes.advertencia(this, "El medico seleccionado esta inactivo");
+			return;
+		}
 
-            Cita datos = new Cita(pacienteSeleccionado, turno, (String) cbEstado.getSelectedItem());
+		if (!mismoTurno && fechaBuscada.atTime(turno.getHoraInicio()).isBefore(LocalDateTime.now())) {
+			Mensajes.advertencia(this, "El turno seleccionado ya paso");
+			return;
+		}
 
-            if (cita == null) {
-                CitaDAO.registrar(datos);
-            } else {
-                datos.setIdCita(cita.getIdCita());
-                CitaDAO.modificar(datos);
-            }
+		// RF-17
+		try {
+			if (Cita.tieneCita(CitaDAO.listar(), turno, cita == null ? 0 : cita.getIdCita())) {
+				Mensajes.advertencia(this, "El medico ya tiene una cita en ese horario");
+				return;
+			}
 
-            guardado = true;
-            dispose();
+			Cita datos = new Cita(pacienteSeleccionado, turno, (String) cbEstado.getSelectedItem());
 
-        } catch (Exception e) {
-            Mensajes.error(this, "Error al guardar cita: " + e.getMessage());
-        }
-    }
+			if (cita == null) {
+				CitaDAO.registrar(datos);
+			} else {
+				datos.setIdCita(cita.getIdCita());
+				CitaDAO.modificar(datos);
+			}
 
-    public boolean isGuardado() {
-        return guardado;
-    }
+			guardado = true;
+			dispose();
+
+		} catch (Exception e) {
+			Mensajes.error(this, "Error al guardar cita: " + e.getMessage());
+		}
+	}
+
+	public boolean isGuardado() {
+		return guardado;
+	}
 }
