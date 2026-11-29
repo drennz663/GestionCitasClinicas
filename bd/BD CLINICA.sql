@@ -1230,3 +1230,31 @@ BEGIN
     ORDER BY Cantidad DESC, d.Descripcion
 END
 GO
+
+
+USE ClinicaDB;
+GO
+
+CREATE OR ALTER PROC USP_ListarFechasDisponibles
+    @IdMedico INT,
+    @IdConsultorio INT,
+    @IdTurnoActual INT = -1
+AS
+BEGIN
+    SELECT DISTINCT t.Fecha
+    FROM TURNO t
+    INNER JOIN HORARIO h ON t.IdHorario = h.IdHorario
+    WHERE h.IdMedico = @IdMedico
+      AND h.IdConsultorio = @IdConsultorio
+      AND (( t.Estado = 'DISPONIBLE'
+                AND (t.Fecha > CAST(GETDATE() AS DATE)
+                    OR (t.Fecha = CAST(GETDATE() AS DATE)
+                        AND t.HoraInicio >= CAST(GETDATE() AS TIME))))
+            OR t.IdTurno = @IdTurnoActual)
+    ORDER BY t.Fecha
+END
+GO
+
+
+USE master;
+GO

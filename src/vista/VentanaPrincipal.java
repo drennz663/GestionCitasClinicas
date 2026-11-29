@@ -50,12 +50,12 @@ public class VentanaPrincipal extends JFrame {
 
         registrarModulo("Inicio", "house", PanelInicio::new);
         registrarModulo("Consultorios", "building-2", PanelConsultorios::new);
-        registrarModulo("Pacientes", "users", PanelPacientes::new);
         registrarModulo("Medicos", "stethoscope", PanelMedicos::new);
-        registrarModulo("Citas", "calendar-check", PanelCitas::new);
         registrarModulo("Medicamentos", "pill", PanelMedicamentos::new);
         registrarModulo("Diagnosticos", "clipboard-plus", PanelDiagnosticos::new);
+        registrarModulo("Pacientes", "users", PanelPacientes::new);
         registrarModulo("Historial", "file-heart", PanelHistorial::new);
+        registrarModulo("Citas", "calendar-check", PanelCitas::new);
         registrarModulo("Reportes", "file-text", PanelReportes::new);
 
         add(pestanas, BorderLayout.CENTER);

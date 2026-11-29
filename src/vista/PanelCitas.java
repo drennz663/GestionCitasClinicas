@@ -339,17 +339,29 @@ public class PanelCitas extends JPanel {
 
     // ABRIR FORMULARIO
     private void abrirFormulario(Cita cita) {
-        FormularioCita formulario = new FormularioCita(SwingUtilities.getWindowAncestor(this), cita, pacientes,
-                medicos);
+        FormularioCita formulario = new FormularioCita(SwingUtilities.getWindowAncestor(this), cita, pacientes, medicos);
         formulario.setVisible(true);
         if (formulario.isGuardado())
             cargarCitas();
     }
 
-    // AGREGAR CITA
-    private void agregarCita() {
-        abrirFormulario(null);
-    }
+	// AGREGAR CITA
+	private void agregarCita() {
+		Paciente paciente = obtenerPacienteSeleccionado();
+
+		if (paciente == null) {
+			Mensajes.advertencia(this, "Seleccione un paciente");
+			return;
+		}
+
+		FormularioCita formulario = new FormularioCita(SwingUtilities.getWindowAncestor(this), null, pacientes, medicos);
+
+		formulario.seleccionarPaciente(paciente);
+		formulario.setVisible(true);
+
+		if (formulario.isGuardado())
+			cargarCitas();
+	}
 
     // EDITAR CITA
     private void editarCita() {
@@ -458,7 +470,7 @@ public class PanelCitas extends JPanel {
             cargarCitas();
     }
 
-    // BOTONES SEGUN EL ESTADO DE LA CITA
+	// BOTONES SEGUN EL ESTADO DE LA CITA
 	private JPanel crearAcciones(int fila) {
 		JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 3, 2));
 		panel.setOpaque(true);
@@ -479,22 +491,36 @@ public class PanelCitas extends JPanel {
 		String estado = cita.getEstado();
 
 		if (estado.equals("PROGRAMADA") || estado.equals("CONFIRMADA")) {
-			botonAccion(panel, "pencil", "Editar", () -> editarCita());
-			botonAccion(panel, "stethoscope", "Atender", () -> atenderCita());
 
+			LocalDateTime ahora = LocalDateTime.now();
+			LocalDateTime inicioCita = LocalDateTime.of(cita.getFecha(), cita.getHora());
 			LocalDateTime finCita = LocalDateTime.of(cita.getFecha(), cita.getTurno().getHoraFin());
 
-			if (!finCita.isAfter(LocalDateTime.now())) {
-				botonAccion(panel, "user-x", "No asistio", () -> marcarNoAsistio());
-			} else {
+			// EDITAR
+			botonAccion(panel, "pencil", "Editar", () -> editarCita());
+
+			// ATENDER: DESDE LA HORA DE INICIO
+			if (!ahora.isBefore(inicioCita)) {
+				botonAccion(panel, "stethoscope", "Atender", () -> atenderCita());
+			}
+
+			// CANCELAR: ANTES DE FINALIZAR LA CITA
+			if (ahora.isBefore(finCita)) {
 				botonAccion(panel, "circle-x", "Cancelar", () -> cancelarCita());
+			}
+
+			// NO ASISTIO: CUANDO FINALIZA LA CITA
+			if (!ahora.isBefore(finCita)) {
+				botonAccion(panel, "user-x", "No asistio", () -> marcarNoAsistio());
 			}
 
 		} else if (estado.equals("CANCELADA")) {
 			botonAccion(panel, "eye", "Ver motivo", () -> verMotivo());
+
 		} else if (estado.equals("ATENDIDA")) {
 			botonAccion(panel, "eye", "Ver atencion", () -> verAtencion());
 		}
+
 		return panel;
 	}
 

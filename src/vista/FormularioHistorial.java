@@ -57,7 +57,6 @@ public class FormularioHistorial extends JDialog {
 
         // Área del paciente seleccionado
         PacienteElegido = new JTextArea(2, 20);
-        PacienteElegido = new JTextArea(2, 20);
         PacienteElegido.setEditable(false);
         PacienteElegido.setLineWrap(true);
         PacienteElegido.setWrapStyleWord(true);
@@ -192,8 +191,8 @@ public class FormularioHistorial extends JDialog {
         String tipoSangre = TipoField.getText().trim();
 
         if (antecedentes.isEmpty() || tipoSangre.isEmpty() || verificador.isEmpty()) {
-            Mensajes.advertencia(this, "No podemos registrar el historial si los campos no han sido llenados, rellena"
-                    + " todos los campos");
+            Mensajes.advertencia(this, "Complete todos los campos");
+            return;
         }
 
         try {
