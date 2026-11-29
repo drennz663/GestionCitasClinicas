@@ -115,48 +115,37 @@ public class PanelInicio extends JPanel {
         return panel;
     }
 
-    // CARGAR ESTADISTICAS Y CITAS
-    private void cargarDatos() {
-        try {
-            int[] datos = InicioDAO.resumen();
+	// CARGAR ESTADISTICAS Y CITAS
+	private void cargarDatos() {
+		try {
+			int[] datos = InicioDAO.resumen();
+			lblPacientes.setText(String.valueOf(datos[0]));
+			lblMedicos.setText(String.valueOf(datos[1]));
+			lblCitas.setText(String.valueOf(datos[2]));
+			lblAtenciones.setText(String.valueOf(datos[3]));
 
-            lblPacientes.setText(String.valueOf(datos[0]));
-            lblMedicos.setText(String.valueOf(datos[1]));
-            lblCitas.setText(String.valueOf(datos[2]));
-            lblAtenciones.setText(String.valueOf(datos[3]));
+			modelo.setRowCount(0);
+			List<Cita> citas = CitaDAO.listar();
 
-            modelo.setRowCount(0);
+			citas.sort(Comparator.comparing(c -> LocalDateTime.of(c.getFecha(), c.getHora())));
 
-            List<Cita> citas = CitaDAO.listar();
-            citas.sort(Comparator.comparing(
-                c -> LocalDateTime.of(c.getFecha(), c.getHora())
-            ));
+			LocalDateTime ahora = LocalDateTime.now();
+			DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-            LocalDateTime ahora = LocalDateTime.now();
-            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            int total = 0;
+			for (Cita c : citas) {
+				if (!c.getEstado().equals("PROGRAMADA") && !c.getEstado().equals("CONFIRMADA"))
+					continue;
 
-            for (Cita c : citas) {
-                if (!c.getEstado().equals("PROGRAMADA") &&
-                    !c.getEstado().equals("CONFIRMADA")) continue;
+				if (LocalDateTime.of(c.getFecha(), c.getHora()).isBefore(ahora))
+					continue;
 
-                if (LocalDateTime.of(c.getFecha(), c.getHora()).isBefore(ahora))
-                    continue;
+				modelo.addRow(new Object[] { c.getHora(), c.getPaciente().getNombreCompleto(),
+						c.getMedico().getNombreCompleto(), c.getFecha().format(formato), c.getEstado() });
+			}
 
-                modelo.addRow(new Object[]{
-                    c.getHora(),
-                    c.getPaciente().getNombreCompleto(),
-                    c.getMedico().getNombreCompleto(),
-                    c.getFecha().format(formato),
-                    c.getEstado()
-                });
+		} catch (Exception e) {
+			Mensajes.error(this, "Error al cargar inicio: " + e.getMessage());
+		}
+	}
 
-                total++;
-                if (total == 7) break;
-            }
-
-        } catch (Exception e) {
-            Mensajes.error(this, "Error al cargar inicio: " + e.getMessage());
-        }
-    }
 }
