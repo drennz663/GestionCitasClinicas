@@ -4,8 +4,6 @@ import util.Iconos;
 
 import java.awt.*;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
@@ -19,363 +17,382 @@ import util.Tablas;
 
 public class FormularioAtencion extends JDialog {
 
-    private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 1L;
 
-    private Cita cita;
-    private boolean guardado = false;
+	private Cita cita;
+	private boolean guardado = false;
 
-    private JTextArea txtMotivo = new JTextArea();
+	private JTextArea txtMotivo = new JTextArea();
 
-    private JComboBox<Diagnostico> cbDiagnostico = new JComboBox<>();
-    private DefaultListModel<Diagnostico> modeloDiagnosticos = new DefaultListModel<>();
-    private JList<Diagnostico> listaDiagnosticos = new JList<>(modeloDiagnosticos);
+	private JComboBox<Diagnostico> cbDiagnostico = new JComboBox<>();
+	private DefaultListModel<Diagnostico> modeloDiagnosticos = new DefaultListModel<>();
+	private JList<Diagnostico> listaDiagnosticos = new JList<>(modeloDiagnosticos);
 
-    private JComboBox<Medicamento> cbMedicamento = new JComboBox<>();
-    private JTextField txtDosis = new JTextField();
-    private JTextField txtFrecuencia = new JTextField();
-    private JSpinner spDuracion = new JSpinner(new SpinnerNumberModel(1, 1, 365, 1));
+	private JComboBox<Medicamento> cbMedicamento = new JComboBox<>();
+	private JTextField txtDosis = new JTextField();
+	private JTextField txtFrecuencia = new JTextField();
+	private JSpinner spDuracion = new JSpinner(new SpinnerNumberModel(1, 1, 365, 1));
 
-    private DefaultTableModel modeloReceta = new DefaultTableModel(
-            new String[]{"Medicamento", "Dosis", "Frecuencia", "Duracion"}, 0) {
-        private static final long serialVersionUID = 1L;
+	private DefaultTableModel modeloReceta = new DefaultTableModel(
+			new String[] { "Medicamento", "Dosis", "Frecuencia", "Duracion" }, 0) {
+		private static final long serialVersionUID = 1L;
 
-        public boolean isCellEditable(int f, int c) {
-            return false;
-        }
-    };
+		public boolean isCellEditable(int f, int c) {
+			return false;
+		}
+	};
 
-    private JTable tablaReceta = new JTable(modeloReceta);
+	private JTable tablaReceta = new JTable(modeloReceta);
+	private Receta receta;
 
-    // Medicamentos agregados (la Receta y los detalles se arman al guardar)
-    private static class ItemReceta {
-        Medicamento medicamento;
-        String dosis;
-        String frecuencia;
-        int duracion;
+	public FormularioAtencion(Window padre, Cita cita) {
 
-        ItemReceta(Medicamento medicamento, String dosis, String frecuencia, int duracion) {
-            this.medicamento = medicamento;
-            this.dosis = dosis;
-            this.frecuencia = frecuencia;
-            this.duracion = duracion;
-        }
-    }
+		super(padre, "Registrar atencion medica", ModalityType.APPLICATION_MODAL);
+		Iconos.configurarVentana(this, "atencion");
 
-    private List<ItemReceta> items = new ArrayList<>();
+		this.cita = cita;
 
-    public FormularioAtencion(Window padre, Cita cita) {
+		setSize(600, 750);
+		setMinimumSize(new Dimension(550, 700));
+		setLocationRelativeTo(padre);
+		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+		setLayout(new BorderLayout());
 
-        super(padre, "Registrar atencion medica", ModalityType.APPLICATION_MODAL);
-        Iconos.configurarVentana(this, "atencion");
+		// ENCABEZADO Y DATOS DE LA CITA
+		JPanel encabezado = new JPanel(new BorderLayout());
+		encabezado.setBorder(BorderFactory.createEmptyBorder(20, 25, 15, 25));
 
-        this.cita = cita;
+		// TITULO IGUAL QUE FORMULARIO PACIENTE
+		JPanel panelTitulo = new JPanel(new GridLayout(2, 1, 5, 5));
 
-        setSize(600, 750);
-        setMinimumSize(new Dimension(550, 700));
-        setLocationRelativeTo(padre);
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setLayout(new BorderLayout());
+		JLabel titulo = new JLabel("Registrar atencion medica");
+		titulo.setFont(new Font("SansSerif", Font.BOLD, 20));
 
-        // ENCABEZADO Y DATOS DE LA CITA
-        JPanel encabezado = new JPanel(new BorderLayout());
-        encabezado.setBorder(BorderFactory.createEmptyBorder(20, 25, 15, 25));
+		JLabel descripcion = new JLabel("Complete los datos obligatorios (*)");
 
-        JPanel panelTitulo = new JPanel(new GridLayout(2, 1, 5, 5));
+		panelTitulo.add(titulo);
+		panelTitulo.add(descripcion);
 
-        JLabel titulo = new JLabel("Registrar atencion medica");
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 20));
+		// DATOS DE LA CITA
+		JTextField txtPaciente = new JTextField(cita.getPaciente().getNombreCompleto());
+		JTextField txtMedico = new JTextField(cita.getMedico().getNombreCompleto());
+		JTextField txtFecha = new JTextField(cita.getFecha().toString());
+		JTextField txtHora = new JTextField(cita.getHora().toString());
 
-        JLabel descripcion = new JLabel("Complete los datos obligatorios (*)");
+		txtPaciente.setEditable(false);
+		txtMedico.setEditable(false);
+		txtFecha.setEditable(false);
+		txtHora.setEditable(false);
 
-        panelTitulo.add(titulo);
-        panelTitulo.add(descripcion);
+		JPanel datos = new JPanel();
+		datos.setLayout(new BoxLayout(datos, BoxLayout.Y_AXIS));
 
-        JTextField txtPaciente = new JTextField(cita.getPaciente().getNombreCompleto());
-        JTextField txtMedico = new JTextField(cita.getMedico().getNombreCompleto());
-        JTextField txtFecha = new JTextField(cita.getFecha().toString());
-        JTextField txtHora = new JTextField(cita.getHora().toString());
+		datos.add(Formularios.seccion("Datos de la cita"));
+		datos.add(Formularios.fila("Paciente", txtPaciente, "Medico", txtMedico));
+		datos.add(Formularios.fila("Fecha", txtFecha, "Hora", txtHora));
 
-        txtPaciente.setEditable(false);
-        txtMedico.setEditable(false);
-        txtFecha.setEditable(false);
-        txtHora.setEditable(false);
+		encabezado.add(panelTitulo, BorderLayout.NORTH);
+		encabezado.add(datos, BorderLayout.CENTER);
 
-        JPanel datos = new JPanel();
-        datos.setLayout(new BoxLayout(datos, BoxLayout.Y_AXIS));
+		add(encabezado, BorderLayout.NORTH);
+		// PESTAÑAS
+		JTabbedPane pestanas = new JTabbedPane();
 
-        datos.add(Formularios.seccion("Datos de la cita"));
-        datos.add(Formularios.fila("Paciente", txtPaciente, "Medico", txtMedico));
-        datos.add(Formularios.fila("Fecha", txtFecha, "Hora", txtHora));
+		pestanas.addTab("Consulta", crearConsulta());
+		pestanas.addTab("Diagnosticos", crearDiagnosticos());
+		pestanas.addTab("Receta medica", crearReceta());
 
-        encabezado.add(panelTitulo, BorderLayout.NORTH);
-        encabezado.add(datos, BorderLayout.CENTER);
+		JPanel panelPestanas = new JPanel(new BorderLayout());
+		panelPestanas.setBorder(BorderFactory.createEmptyBorder(0, 25, 10, 25));
+		panelPestanas.add(pestanas, BorderLayout.CENTER);
 
-        add(encabezado, BorderLayout.NORTH);
+		add(panelPestanas, BorderLayout.CENTER);
 
-        // PESTAÑAS
-        JTabbedPane pestanas = new JTabbedPane();
+		// BOTONES
+		JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
+		JButton btnGuardar = new JButton("Guardar atencion", Iconos.cargar("save"));
 
-        pestanas.addTab("Consulta", crearConsulta());
-        pestanas.addTab("Diagnosticos", crearDiagnosticos());
-        pestanas.addTab("Receta medica", crearReceta());
+		JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
+		botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
 
-        JPanel panelPestanas = new JPanel(new BorderLayout());
-        panelPestanas.setBorder(BorderFactory.createEmptyBorder(0, 25, 10, 25));
-        panelPestanas.add(pestanas, BorderLayout.CENTER);
+		botones.add(btnCancelar);
+		botones.add(btnGuardar);
 
-        add(panelPestanas, BorderLayout.CENTER);
+		add(botones, BorderLayout.SOUTH);
 
-        // BOTONES
-        JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
-        JButton btnGuardar = new JButton("Guardar atencion", Iconos.cargar("save"));
+		// EVENTOS
+		btnCancelar.addActionListener(e -> dispose());
+		btnGuardar.addActionListener(e -> guardar());
 
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
-        botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
+		getRootPane().setDefaultButton(btnGuardar);
 
-        botones.add(btnCancelar);
-        botones.add(btnGuardar);
+		cargarCatalogos();
 
-        add(botones, BorderLayout.SOUTH);
+		SwingUtilities.invokeLater(() -> txtMotivo.requestFocusInWindow());
+	}
 
-        // EVENTOS
-        btnCancelar.addActionListener(e -> dispose());
-        btnGuardar.addActionListener(e -> guardar());
+	// PESTAÑA CONSULTA
+	private JPanel crearConsulta() {
 
-        getRootPane().setDefaultButton(btnGuardar);
+		JPanel panel = new JPanel(new BorderLayout(0, 10));
+		panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        cargarCatalogos();
+		panel.add(Formularios.seccion("Datos de la consulta"), BorderLayout.NORTH);
 
-        SwingUtilities.invokeLater(() -> txtMotivo.requestFocusInWindow());
-    }
+		txtMotivo.setLineWrap(true);
+		txtMotivo.setWrapStyleWord(true);
+		txtMotivo.setFont(new Font("SansSerif", Font.PLAIN, 13));
 
-    // PESTAÑA CONSULTA
-    private JPanel crearConsulta() {
+		JPanel contenido = new JPanel(new BorderLayout(0, 5));
+		contenido.add(new JLabel("Motivo de consulta *"), BorderLayout.NORTH);
+		contenido.add(new JScrollPane(txtMotivo), BorderLayout.CENTER);
 
-        JPanel panel = new JPanel(new BorderLayout(0, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+		panel.add(contenido, BorderLayout.CENTER);
 
-        panel.add(Formularios.seccion("Datos de la consulta"), BorderLayout.NORTH);
+		return panel;
+	}
 
-        txtMotivo.setLineWrap(true);
-        txtMotivo.setWrapStyleWord(true);
-        txtMotivo.setFont(new Font("SansSerif", Font.PLAIN, 13));
+	// PESTAÑA DIAGNOSTICOS
+	private JPanel crearDiagnosticos() {
 
-        JPanel contenido = new JPanel(new BorderLayout(0, 5));
-        contenido.add(new JLabel("Motivo de consulta *"), BorderLayout.NORTH);
-        contenido.add(new JScrollPane(txtMotivo), BorderLayout.CENTER);
+		JPanel contenido = new JPanel(new BorderLayout(10, 10));
+		contenido.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        panel.add(contenido, BorderLayout.CENTER);
+		cbDiagnostico.setRenderer((lista, valor, i, sel, foco) -> {
+			JLabel lbl = (JLabel) new DefaultListCellRenderer().getListCellRendererComponent(lista, valor, i, sel,
+					foco);
 
-        return panel;
-    }
+			if (valor != null)
+				lbl.setText(valor.getDescripcion() + " - " + valor.getTipoDiagnostico());
 
-    // PESTAÑA DIAGNOSTICOS
-    private JPanel crearDiagnosticos() {
+			return lbl;
+		});
 
-        JPanel contenido = new JPanel(new BorderLayout(10, 10));
-        contenido.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+		listaDiagnosticos.setCellRenderer((lista, valor, i, sel, foco) -> {
+			JLabel lbl = (JLabel) new DefaultListCellRenderer().getListCellRendererComponent(lista, valor, i, sel,
+					foco);
 
-        cbDiagnostico.setRenderer((lista, valor, i, sel, foco) -> {
-            JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                    .getListCellRendererComponent(lista, valor, i, sel, foco);
+			if (valor != null)
+				lbl.setText(valor.getDescripcion() + " - " + valor.getTipoDiagnostico());
 
-            if (valor != null)
-                lbl.setText(valor.getDescripcion() + " - " + valor.getTipoDiagnostico());
+			return lbl;
+		});
 
-            return lbl;
-        });
+		listaDiagnosticos.setLayoutOrientation(JList.VERTICAL);
+		listaDiagnosticos.setFixedCellHeight(30);
+		listaDiagnosticos.setVisibleRowCount(5);
 
-        listaDiagnosticos.setCellRenderer((lista, valor, i, sel, foco) -> {
-            JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                    .getListCellRendererComponent(lista, valor, i, sel, foco);
+		JPanel superior = new JPanel(new BorderLayout(8, 5));
+		superior.add(Formularios.seccion("Diagnosticos de la atencion"), BorderLayout.NORTH);
 
-            if (valor != null)
-                lbl.setText(valor.getDescripcion() + " - " + valor.getTipoDiagnostico());
+		JPanel seleccion = new JPanel(new BorderLayout(8, 0));
+		seleccion.add(cbDiagnostico, BorderLayout.CENTER);
 
-            return lbl;
-        });
+		JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
+		seleccion.add(btnAgregar, BorderLayout.EAST);
 
-        listaDiagnosticos.setLayoutOrientation(JList.VERTICAL);
-        listaDiagnosticos.setFixedCellHeight(30);
-        listaDiagnosticos.setVisibleRowCount(5);
+		superior.add(seleccion, BorderLayout.CENTER);
 
-        JPanel superior = new JPanel(new BorderLayout(8, 5));
-        superior.add(Formularios.seccion("Diagnosticos de la atencion"), BorderLayout.NORTH);
+		JPanel centro = new JPanel(new BorderLayout(5, 8));
+		centro.add(new JLabel("Diagnosticos agregados"), BorderLayout.NORTH);
 
-        JPanel seleccion = new JPanel(new BorderLayout(8, 0));
-        seleccion.add(cbDiagnostico, BorderLayout.CENTER);
+		JScrollPane scroll = new JScrollPane(listaDiagnosticos);
+		scroll.setPreferredSize(new Dimension(500, 150));
 
-        JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
-        seleccion.add(btnAgregar, BorderLayout.EAST);
+		centro.add(scroll, BorderLayout.CENTER);
 
-        superior.add(seleccion, BorderLayout.CENTER);
+		JButton btnQuitar = new JButton("Quitar", Iconos.cargar("minus"));
 
-        JPanel centro = new JPanel(new BorderLayout(5, 8));
-        centro.add(new JLabel("Diagnosticos agregados"), BorderLayout.NORTH);
+		JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+		botones.add(btnQuitar);
 
-        JScrollPane scroll = new JScrollPane(listaDiagnosticos);
-        scroll.setPreferredSize(new Dimension(500, 150));
+		contenido.add(superior, BorderLayout.NORTH);
+		contenido.add(centro, BorderLayout.CENTER);
+		contenido.add(botones, BorderLayout.SOUTH);
 
-        centro.add(scroll, BorderLayout.CENTER);
+		btnAgregar.addActionListener(e -> {
+			Diagnostico d = (Diagnostico) cbDiagnostico.getSelectedItem();
 
-        JButton btnQuitar = new JButton("Quitar", Iconos.cargar("minus"));
+			if (d == null)
+				return;
 
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        botones.add(btnQuitar);
+			for (int i = 0; i < modeloDiagnosticos.size(); i++) {
+				if (modeloDiagnosticos.get(i).getIdDiagnostico() == d.getIdDiagnostico()) {
+					Mensajes.advertencia(this, "El diagnostico ya fue agregado");
+					return;
+				}
+			}
 
-        contenido.add(superior, BorderLayout.NORTH);
-        contenido.add(centro, BorderLayout.CENTER);
-        contenido.add(botones, BorderLayout.SOUTH);
+			modeloDiagnosticos.addElement(d);
+		});
 
-        btnAgregar.addActionListener(e -> {
-            Diagnostico d = (Diagnostico) cbDiagnostico.getSelectedItem();
+		btnQuitar.addActionListener(e -> {
+			int fila = listaDiagnosticos.getSelectedIndex();
 
-            if (d == null)
-                return;
+			if (fila >= 0)
+				modeloDiagnosticos.remove(fila);
+		});
 
-            for (int i = 0; i < modeloDiagnosticos.size(); i++) {
-                if (modeloDiagnosticos.get(i).getIdDiagnostico() == d.getIdDiagnostico()) {
-                    Mensajes.advertencia(this, "El diagnostico ya fue agregado");
-                    return;
-                }
-            }
+		return contenido;
+	}
 
-            modeloDiagnosticos.addElement(d);
-        });
+	// PESTAÑA RECETA MEDICA
+	private JPanel crearReceta() {
 
-        btnQuitar.addActionListener(e -> {
-            int fila = listaDiagnosticos.getSelectedIndex();
+		JPanel contenido = new JPanel(new BorderLayout(10, 10));
+		contenido.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-            if (fila >= 0)
-                modeloDiagnosticos.remove(fila);
-        });
+		cbMedicamento.setRenderer((lista, valor, i, sel, foco) -> {
+			JLabel lbl = (JLabel) new DefaultListCellRenderer().getListCellRendererComponent(lista, valor, i, sel,
+					foco);
 
-        return contenido;
-    }
+			if (valor != null)
+				lbl.setText(valor.getDescripcion());
 
-    // PESTAÑA RECETA MEDICA (RF-34)
-    private JPanel crearReceta() {
+			return lbl;
+		});
 
-        JPanel contenido = new JPanel(new BorderLayout(10, 10));
-        contenido.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+		JPanel campos = new JPanel(new BorderLayout(0, 8));
+		JPanel filas = new JPanel(new GridLayout(2, 1, 0, 5));
 
-        cbMedicamento.setRenderer((lista, valor, i, sel, foco) -> {
-            JLabel lbl = (JLabel) new DefaultListCellRenderer()
-                    .getListCellRendererComponent(lista, valor, i, sel, foco);
+		filas.add(Formularios.fila("Medicamento", cbMedicamento, "Duracion (dias)", spDuracion));
 
-            if (valor != null)
-                lbl.setText(valor.getDescripcion());
+		filas.add(Formularios.fila("Dosis", txtDosis, "Frecuencia", txtFrecuencia));
 
-            return lbl;
-        });
+		campos.add(filas, BorderLayout.CENTER);
 
-        JPanel campos = new JPanel(new BorderLayout(0, 8));
-        JPanel filas = new JPanel(new GridLayout(2, 1, 0, 5));
+		Tablas.configurar(tablaReceta, new int[] { 180, 120, 120, 90 });
 
-        filas.add(Formularios.fila(
-                "Medicamento", cbMedicamento,
-                "Duracion (dias)", spDuracion));
+		JPanel centro = new JPanel(new BorderLayout(5, 8));
+		centro.add(new JLabel("Medicamentos agregados"), BorderLayout.NORTH);
 
-        filas.add(Formularios.fila(
-                "Dosis", txtDosis,
-                "Frecuencia", txtFrecuencia));
+		JScrollPane scroll = new JScrollPane(tablaReceta);
+		scroll.setPreferredSize(new Dimension(500, 150));
 
-        campos.add(filas, BorderLayout.CENTER);
+		centro.add(scroll, BorderLayout.CENTER);
 
-        Tablas.configurar(tablaReceta, new int[]{180, 120, 120, 90});
+		JButton btnAgregar = new JButton("Agregar medicamento", Iconos.cargar("pill"));
+		JButton btnQuitar = new JButton("Quitar", Iconos.cargar("minus"));
 
-        JPanel centro = new JPanel(new BorderLayout(5, 8));
-        centro.add(new JLabel("Medicamentos agregados"), BorderLayout.NORTH);
+		JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
+		botones.add(btnAgregar);
+		botones.add(btnQuitar);
 
-        JScrollPane scroll = new JScrollPane(tablaReceta);
-        scroll.setPreferredSize(new Dimension(500, 150));
+		contenido.add(campos, BorderLayout.NORTH);
+		contenido.add(centro, BorderLayout.CENTER);
+		contenido.add(botones, BorderLayout.SOUTH);
 
-        centro.add(scroll, BorderLayout.CENTER);
+		btnAgregar.addActionListener(e -> agregarMedicamento());
 
-        JButton btnAgregar = new JButton("Agregar medicamento", Iconos.cargar("pill"));
-        JButton btnQuitar = new JButton("Quitar", Iconos.cargar("minus"));
+		btnQuitar.addActionListener(e -> {
+			int fila = tablaReceta.getSelectedRow();
 
+			if (fila >= 0 && receta != null) {
+				DetalleReceta detalle = receta.getDetalles().get(fila);
+				receta.quitarDetalle(detalle);
+				modeloReceta.removeRow(fila);
+			}
+		});
 
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
-        botones.add(btnAgregar);
-        botones.add(btnQuitar);
+		return contenido;
+	}
 
-        contenido.add(campos, BorderLayout.NORTH);
-        contenido.add(centro, BorderLayout.CENTER);
-        contenido.add(botones, BorderLayout.SOUTH);
+	// CARGAR DIAGNOSTICOS Y MEDICAMENTOS
+	private void cargarCatalogos() {
 
-        btnAgregar.addActionListener(e -> agregarMedicamento());
+		try {
+			for (Diagnostico d : DiagnosticoDAO.listar())
+				cbDiagnostico.addItem(d);
 
-        btnQuitar.addActionListener(e -> {
-            int fila = tablaReceta.getSelectedRow();
+			for (Medicamento m : new MedicamentoDAO().listar())
+				cbMedicamento.addItem(m);
 
-            if (fila >= 0) {
-                items.remove(fila);
-                modeloReceta.removeRow(fila);
-            }
-        });
+		} catch (Exception e) {
+			Mensajes.error(this, "Error al cargar datos: " + e.getMessage());
+		}
+	}
 
-        return contenido;
-    }
+	// GUARDAR ATENCION
+	private void guardar() {
 
-    // CARGAR DIAGNOSTICOS Y MEDICAMENTOS
-    private void cargarCatalogos() {
+		try {
+			String motivo = txtMotivo.getText().trim();
 
-        try {
-            for (Diagnostico d : DiagnosticoDAO.listar())
-                cbDiagnostico.addItem(d);
+			if (motivo.isEmpty() || motivo.length() > 500) {
+				Mensajes.advertencia(this, "Ingrese un motivo de hasta 500 caracteres");
+				txtMotivo.requestFocusInWindow();
+				return;
+			}
 
-            for (Medicamento m : new MedicamentoDAO().listar())
-                cbMedicamento.addItem(m);
+			Atencion atencion = new Atencion(cita, LocalDate.now(), motivo);
+			// RF-32
+			for (int i = 0; i < modeloDiagnosticos.size(); i++) {
+				atencion.agregarDiagnostico(modeloDiagnosticos.get(i));
+			}
 
-        } catch (Exception e) {
-            Mensajes.error(this, "Error al cargar datos: " + e.getMessage());
-        }
-    }
+			// RF-34
+			if (receta != null && !receta.getDetalles().isEmpty()) {
+				Receta nueva = new Receta(atencion, LocalDate.now());
 
-    // GUARDAR ATENCION
-    private void guardar() {
+				for (DetalleReceta d : receta.getDetalles()) {
+					nueva.agregarDetalle(new DetalleReceta(nueva, d.getMedicamento(), d.getDosis(), d.getFrecuencia(),
+							d.getDuracion()));
+				}
 
-        try {
-            String motivo = txtMotivo.getText().trim();
+				receta = nueva;
+			}
+			AtencionDAO.registrar(atencion, receta);
 
-            if (motivo.isEmpty() || motivo.length() > 500) {
-                Mensajes.advertencia(this, "Ingrese un motivo de hasta 500 caracteres");
-                txtMotivo.requestFocusInWindow();
-                return;
-            }
+			guardado = true;
+			Mensajes.exito(this, "Atencion registrada correctamente");
+			dispose();
 
-            Atencion atencion = new Atencion(cita, LocalDate.now(), motivo);
+		} catch (Exception e) {
+			Mensajes.error(this, "Error: " + e.getMessage());
+		}
+	}
 
-            // RF-32
-            for (int i = 0; i < modeloDiagnosticos.size(); i++) {
-                atencion.agregarDiagnostico(modeloDiagnosticos.get(i));
-            }
+	public boolean isGuardado() {
+		return guardado;
+	}
 
-            // RF-34: la receta es opcional; si hay medicamentos se arma aqui
-            Receta receta = null;
+	// AGREGAR MEDICAMENTO A LA RECETA
+	private void agregarMedicamento() {
+		try {
+			Medicamento medicamento = (Medicamento) cbMedicamento.getSelectedItem();
 
-            if (!items.isEmpty()) {
-                receta = new Receta(atencion, LocalDate.now());   // AJUSTAR al constructor real de Receta
+			if (medicamento == null) {
+				Mensajes.advertencia(this, "Seleccione un medicamento");
+				return;
+			}
 
-                for (ItemReceta it : items) {
-                    DetalleReceta d = new DetalleReceta(receta, it.medicamento, it.dosis, it.frecuencia, it.duracion);
-                    receta.agregarDetalle(d);   // quitar esta línea si setReceta ya lo agrega a la lista
-                }
-            }
+			String dosis = txtDosis.getText().trim();
+			String frecuencia = txtFrecuencia.getText().trim();
+			int duracion = (Integer) spDuracion.getValue();
 
-            AtencionDAO.registrar(atencion, receta);
+			if (dosis.isEmpty() || frecuencia.isEmpty()) {
+				Mensajes.advertencia(this, "Ingrese la dosis y frecuencia");
+				return;
+			}
 
-            guardado = true;
-            Mensajes.exito(this, "Atencion registrada correctamente");
-            dispose();
+			if (receta == null) {
+				Atencion atencion = new Atencion(cita, LocalDate.now(), "Pendiente");
+				receta = new Receta(atencion, LocalDate.now());
+			}
 
-        } catch (Exception e) {
-            Mensajes.error(this, "Error: " + e.getMessage());
-        }
-    }
+			DetalleReceta detalle = new DetalleReceta(receta, medicamento, dosis, frecuencia, duracion);
 
-    public boolean isGuardado() {
-        return guardado;
-    }
+			receta.agregarDetalle(detalle);
+
+			modeloReceta.addRow(new Object[] { medicamento.getDescripcion(), dosis, frecuencia, duracion });
+
+			txtDosis.setText("");
+			txtFrecuencia.setText("");
+			spDuracion.setValue(1);
+
+		} catch (Exception e) {
+			Mensajes.error(this, "Error al agregar medicamento: " + e.getMessage());
+		}
+	}
+
 }

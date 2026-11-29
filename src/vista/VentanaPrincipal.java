@@ -2,13 +2,21 @@
 package vista;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
 import javax.swing.*;
 import util.Iconos;
 
 public class VentanaPrincipal extends JFrame {
 
     private static final long serialVersionUID = 1L;
-    private Color azul = new Color(25, 70, 100);
+    private final Color azul = new Color(25, 70, 100);
+    private final JTabbedPane pestanas = new JTabbedPane();
+    private final List<Supplier<? extends JPanel>> modulos = new ArrayList<>();
+    private final Set<Integer> modulosCargados = new HashSet<>();
 
     public VentanaPrincipal() {
         setTitle("Sistema de Gestion Clinica");
@@ -37,20 +45,39 @@ public class VentanaPrincipal extends JFrame {
         add(encabezado, BorderLayout.NORTH);
 
         // PESTAÑAS
-        JTabbedPane pestanas = new JTabbedPane();
         pestanas.setFont(new Font("SansSerif", Font.BOLD, 13));
         pestanas.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
 
-        pestanas.addTab("Inicio", Iconos.cargar("house"), new PanelInicio());
-        pestanas.addTab("Pacientes", Iconos.cargar("users"), new PanelPacientes());
-        pestanas.addTab("Medicos", Iconos.cargar("stethoscope"), new PanelMedicos());
-        pestanas.addTab("Citas", Iconos.cargar("calendar-check"), new PanelCitas());
-        pestanas.addTab("Diagnosticos", Iconos.cargar("clipboard-plus"), new PanelDiagnosticos());
-        pestanas.addTab("Consultorios", Iconos.cargar("building-2"), new PanelConsultorios());
-        pestanas.addTab("Historial", Iconos.cargar("file-heart"), new PanelHistorial());
-        pestanas.addTab("Medicamentos",Iconos.cargar("pill"),new PanelMedicamentos());
+        registrarModulo("Inicio", "house", PanelInicio::new);
+        registrarModulo("Consultorios", "building-2", PanelConsultorios::new);
+        registrarModulo("Pacientes", "users", PanelPacientes::new);
+        registrarModulo("Medicos", "stethoscope", PanelMedicos::new);
+        registrarModulo("Citas", "calendar-check", PanelCitas::new);
+        registrarModulo("Medicamentos", "pill", PanelMedicamentos::new);
+        registrarModulo("Diagnosticos", "clipboard-plus", PanelDiagnosticos::new);
+        registrarModulo("Historial", "file-heart", PanelHistorial::new);
+        registrarModulo("Reportes", "file-text", PanelReportes::new);
 
         add(pestanas, BorderLayout.CENTER);
+        pestanas.addChangeListener(e -> cargarModuloSeleccionado());
+        cargarModuloSeleccionado();
     }
 
+    private void registrarModulo(String titulo, String icono, Supplier<? extends JPanel> constructor) {
+        JPanel pendiente = new JPanel(new BorderLayout());
+        pendiente.add(new JLabel("Selecciona esta pestaña para cargar el módulo", SwingConstants.CENTER),
+                BorderLayout.CENTER);
+        pestanas.addTab(titulo, Iconos.cargar(icono), pendiente);
+        modulos.add(constructor);
+    }
+
+    private void cargarModuloSeleccionado() {
+        int indice = pestanas.getSelectedIndex();
+        if (indice < 0 || modulosCargados.contains(indice))
+            return;
+
+        JPanel modulo = modulos.get(indice).get();
+        modulosCargados.add(indice);
+        pestanas.setComponentAt(indice, modulo);
+    }
 }

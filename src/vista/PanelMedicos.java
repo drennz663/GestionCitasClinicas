@@ -17,7 +17,7 @@ import modelo.Especialidad;
 import util.Iconos;
 import util.Tablas;
 import util.Mensajes;
-import interfaces.Consultable;
+import util.Placeholder;
 
 public class PanelMedicos extends JPanel {
 
@@ -29,20 +29,7 @@ public class PanelMedicos extends JPanel {
     private List<Medico> medicos = new ArrayList<>();
 
     // BUSCADOR
-    private JTextField txtBuscar = new JTextField(25) {
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-
-            if (getText().isEmpty()) {
-                g.setColor(Color.GRAY);
-                g.setFont(getFont());
-                g.drawString("Buscar por DNI, nombres o CMP...", 8, getHeight() / 2 + 5);
-            }
-        }
-    };
+    private JTextField txtBuscar = new Placeholder(25, "Buscar por DNI o nombres o CMP ...");
 
     public PanelMedicos() {
 
@@ -67,13 +54,11 @@ public class PanelMedicos extends JPanel {
         JButton btnEditar = new JButton("Editar", Iconos.cargar("pencil"));
         JButton btnEliminar = new JButton("Eliminar", Iconos.cargar("trash-2"));
         JButton btnActivar = new JButton("Activar", Iconos.cargar("check-circle"));
-        JButton btnReporte = new JButton("Reporte", Iconos.cargar("file-text"));
         JButton btnRecargar = new JButton(Iconos.cargar("refresh-cw"));
 
         btnAgregar.setPreferredSize(new Dimension(110, 28));
         btnEditar.setPreferredSize(new Dimension(100, 28));
         btnEliminar.setPreferredSize(new Dimension(110, 28));
-        btnReporte.setPreferredSize(new Dimension(110, 28));
         btnRecargar.setPreferredSize(new Dimension(42, 28));
 
         btnRecargar.setToolTipText("Recargar lista de médicos");
@@ -85,7 +70,6 @@ public class PanelMedicos extends JPanel {
         botones.add(btnEditar);
         botones.add(btnEliminar);
         botones.add(btnActivar);
-        botones.add(btnReporte);
         botones.add(btnRecargar);
 
         // HERRAMIENTAS
@@ -131,7 +115,6 @@ public class PanelMedicos extends JPanel {
         btnEditar.addActionListener(e -> editarMedico());
         btnEliminar.addActionListener(e -> eliminarMedico());
         btnRecargar.addActionListener(e -> cargarMedicos());
-        btnReporte.addActionListener(e -> verReporte());
         btnActivar.addActionListener(e -> activarMedico());
 
         // BUSQUEDA EN TIEMPO REAL
@@ -368,30 +351,4 @@ public class PanelMedicos extends JPanel {
         }
         return null;
     }
-
-    // REPORTE GENERAL DE MEDICOS
-    private void verReporte() {
-        StringBuilder reporte = new StringBuilder();
-        reporte.append("REPORTE GENERAL DE MEDICOS\n");
-        reporte.append("========================================\n");
-        reporte.append("Total de medicos: ").append(medicos.size()).append("\n\n");
-
-        for (Medico medico : medicos) {
-            Consultable consultable = medico;
-            reporte.append(consultable.mostrarInformacion());
-            reporte.append("\n----------------------------------------\n\n");
-        }
-
-        JTextArea txtReporte = new JTextArea(reporte.toString());
-        txtReporte.setEditable(false);
-        txtReporte.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        txtReporte.setMargin(new Insets(15, 15, 15, 15));
-        txtReporte.setCaretPosition(0);
-
-        JScrollPane scroll = new JScrollPane(txtReporte);
-        scroll.setPreferredSize(new Dimension(600, 450));
-
-        Mensajes.reporte(this, scroll, "Reporte general de medicos");
-    }
-
 }

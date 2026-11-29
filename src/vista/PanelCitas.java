@@ -20,6 +20,7 @@ import util.Iconos;
 import util.Tablas;
 import util.Mensajes;
 import util.Placeholder;
+import interfaces.Reporteable;
 
 public class PanelCitas extends JPanel {
     private static final long serialVersionUID = 1L;
@@ -66,8 +67,10 @@ public class PanelCitas extends JPanel {
         });
         // BOTON AGREGAR
         JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
-        btnAgregar.setPreferredSize(new Dimension(110, 28));
+        JButton btnRecargar = new JButton("", Iconos.cargar("refresh-cw"));
 
+        btnAgregar.setPreferredSize(new Dimension(110, 28));
+        btnRecargar.setPreferredSize(new Dimension(42, 28));
         // PANEL SUPERIOR
         JPanel superior = new JPanel(new BorderLayout(10, 15));
         superior.setOpaque(false);
@@ -154,8 +157,13 @@ public class PanelCitas extends JPanel {
         panelCitas.setBackground(getBackground());
         JPanel barraMes = new JPanel(new BorderLayout());
         barraMes.setOpaque(false);
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        botones.setOpaque(false);
+        botones.add(btnAgregar);
+        botones.add(btnRecargar);
+
         barraMes.add(filaMes, BorderLayout.WEST);
-        barraMes.add(btnAgregar, BorderLayout.EAST);
+        barraMes.add(botones, BorderLayout.EAST);
         panelCitas.add(barraMes, BorderLayout.NORTH);
         panelCitas.add(new JScrollPane(tablaCitas), BorderLayout.CENTER);
         // DIVIDIR LAS TABLAS
@@ -191,6 +199,7 @@ public class PanelCitas extends JPanel {
         cbConsultorio.addActionListener(e -> mostrarCitas());
         cbEstado.addActionListener(e -> mostrarCitas());
         btnAgregar.addActionListener(e -> agregarCita());
+        btnRecargar.addActionListener(e -> cargarCitas());
         cargarConsultorios();
         cargarCitas();
     }
@@ -525,11 +534,12 @@ public class PanelCitas extends JPanel {
 				Mensajes.advertencia(this, "No existe atencion registrada");
 				return;
 			}
-			StringBuilder texto = new StringBuilder(
-					"Fecha: " + a.getFechaAtencion() + "\nMotivo: " + a.getMotivo() + "\n\nDiagnosticos:");
+			Reporteable reporteable = a;
+			StringBuilder texto = new StringBuilder(reporteable.generarReporte());
+
+			texto.append("\n\nDiagnosticos:");
 			for (modelo.Diagnostico d : dao.DiagnosticoDAO.listarPorAtencion(a.getIdAtencion()))
 				texto.append("\n- ").append(d.getDescripcion());
-
 			// RF-34: receta de la atencion
 			texto.append("\n\nReceta medica:");
 			List<String> medicamentos = dao.RecetaDAO.listarPorAtencion(a.getIdAtencion());
@@ -539,15 +549,21 @@ public class PanelCitas extends JPanel {
 				for (String linea : medicamentos)
 					texto.append("\n- ").append(linea);
 			}
-
-			JTextArea area = new JTextArea(texto.toString(), 12, 42);
+			JTextArea area = new JTextArea(texto.toString());
 			area.setEditable(false);
+			area.setFont(new Font("Monospaced", Font.PLAIN, 13));
+			area.setMargin(new Insets(15, 15, 15, 15));
 			area.setLineWrap(true);
 			area.setWrapStyleWord(true);
-			JOptionPane.showMessageDialog(this, new JScrollPane(area), "Atencion medica",
-					JOptionPane.INFORMATION_MESSAGE);
+			area.setCaretPosition(0);
+
+			JScrollPane scroll = new JScrollPane(area);
+			scroll.setPreferredSize(new Dimension(400, 350));
+
+			Mensajes.reporte(this, scroll, "Atencion medica");
 		} catch (Exception e) {
 			Mensajes.error(this, "Error al consultar: " + e.getMessage());
 		}
 	}
+
 }

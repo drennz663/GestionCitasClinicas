@@ -7,6 +7,7 @@ import modelo.Diagnostico;
 import modelo.HistorialClinico;
 import util.Iconos;
 import util.Mensajes;
+import util.Placeholder;
 import util.Tablas;
 
 import javax.swing.*;
@@ -24,21 +25,7 @@ public class PanelHistorial extends JPanel {
     private JTable tabla;
     private List<HistorialClinico> hc = new ArrayList<>();
     private JTextField txtDni = new JTextField(10);
-
-    private JTextField txtBuscar = new JTextField(25) {
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            if (getText().isEmpty()) {
-                g.setColor(Color.GRAY);
-                g.setFont(getFont());
-                g.drawString("Revisar historial de paciente...", 8, getHeight() / 2 + 5);
-            }
-        }
-    };
-
+    private JTextField txtBuscar = new Placeholder(25, "Revisar historial de paciente...");
     public PanelHistorial() {
         setLayout(new BorderLayout(10, 15));
         setBackground(new Color(245, 248, 250));
@@ -97,13 +84,13 @@ public class PanelHistorial extends JPanel {
 
         // TABLA
         String[] columnas = {
-                "IDHistorial",
-                "Nombre del paciente",
-                "Fecha",
-                "Antecedentes",
-                "Tipo de sangre"
-        };
-
+        	    "IDHistorial",
+        	    "DNI",
+        	    "Nombre completo",
+        	    "Fecha",
+        	    "Antecedentes",
+        	    "Tipo de sangre"
+        	};
         modelo = new DefaultTableModel(columnas, 0) {
 
             private static final long serialVersionUID = 1L;
@@ -115,9 +102,7 @@ public class PanelHistorial extends JPanel {
             }
         };
         tabla = new JTable(modelo);
-        int[] anchos = {
-                63, 160, 110, 130, 100
-        };
+        int[] anchos = { 50, 80, 200, 110, 200, 50 };
         Tablas.configurar(tabla, anchos);
         add(new JScrollPane(tabla), BorderLayout.CENTER);
         btnAgregar.addActionListener(e -> {
@@ -196,7 +181,8 @@ public class PanelHistorial extends JPanel {
 
     private void cargarHistorial() {
         try {
-            hc = new HistorialDAO().listar();
+            new HistorialDAO();
+			hc = HistorialDAO.listar();
             mostrarHistorial();
 
         } catch (SQLException e) {
@@ -204,34 +190,29 @@ public class PanelHistorial extends JPanel {
         }
     }
 
-    private void mostrarHistorial() {
 
-        String buscar = txtBuscar.getText()
-                .trim()
-                .toLowerCase();
+private void mostrarHistorial() {
+    String buscar = txtBuscar.getText().trim().toLowerCase();
+    modelo.setRowCount(0);
 
-        modelo.setRowCount(0);
+    for (HistorialClinico historial : hc) {
+        String nombreCompleto = historial.getPaciente().getNombreCompleto();
+        String dni = historial.getPaciente().getDni();
 
-        for (HistorialClinico historial : hc) {
-
-            String nombres = historial.getPaciente().getNombres() == null
-                    ? ""
-                    : historial.getPaciente().getNombres().toLowerCase();
-
-            // FILTRAR POR nombre del paciente
-            boolean coincide = nombres.contains(buscar);
-
-            if (!coincide) {
-                continue;
-            }
-
-            modelo.addRow(new Object[]{
-                    historial.getIdHistorial(),
-                    historial.getPaciente().getNombres(),
-                    historial.getFechaCreacion(),
-                    historial.getAntecedentes(),
-                    historial.getTipoSangre()
-            });
+        if (!nombreCompleto.toLowerCase().contains(buscar)
+                && !dni.contains(buscar)) {
+            continue;
         }
+
+        modelo.addRow(new Object[]{
+            historial.getIdHistorial(),
+            dni,
+            nombreCompleto,
+            historial.getFechaCreacion(),
+            historial.getAntecedentes(),
+            historial.getTipoSangre()
+        });
     }
+}
+
 }

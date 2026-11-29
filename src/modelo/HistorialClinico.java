@@ -2,7 +2,9 @@ package modelo;
 
 import java.time.LocalDateTime;
 
-public class HistorialClinico {
+import interfaces.Reporteable;
+
+public class HistorialClinico implements Reporteable {
 
     private int idHistorial;
     private Paciente paciente;
@@ -67,5 +69,15 @@ public class HistorialClinico {
             throw new IllegalArgumentException("El tipo de sangre no puede superar 10 caracteres");
         }
         this.tipoSangre = tipoSangre;
+    }
+    
+    @Override
+    public String generarReporte() {
+        return "REPORTE DE HISTORIAL CLINICO\n"
+             + "========================================\n"
+             + "Paciente: " + getPaciente().getNombreCompleto()
+             + "\nFecha de creacion: " + getFechaCreacion()
+             + "\nTipo de sangre: " + getTipoSangre()
+             + "\nAntecedentes: " + getAntecedentes();
     }
 }

@@ -709,7 +709,10 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT h.IdHistorial,p.Nombres,h.FechaCreacion,h.Antecedentes,h.TipoSangre FROM HISTORIAL_CLINICO h INNER JOIN PACIENTE p ON h.IdPaciente = p.IdPaciente
+    SELECT h.IdHistorial,p.DNI,
+p.Nombres,
+p.ApellidoPaterno,
+p.ApellidoMaterno,h.FechaCreacion,h.Antecedentes,h.TipoSangre FROM HISTORIAL_CLINICO h INNER JOIN PACIENTE p ON h.IdPaciente = p.IdPaciente
     ORDER BY h.IdHistorial;
 END;
 GO
@@ -1181,5 +1184,49 @@ AS
 BEGIN
     INSERT INTO DETALLE_RECETA (IdReceta, IdMedicamento, Dosis, Frecuencia, Duracion)
     VALUES (@IdReceta, @IdMedicamento, @Dosis, @Frecuencia, @Duracion);
+END
+GO
+   
+CREATE OR ALTER PROC USP_ReporteRecetas
+AS
+BEGIN
+    SELECT
+        r.IdReceta,
+        r.FechaReceta,
+        p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno AS Paciente,
+        m.Descripcion,
+        dr.Dosis,
+        dr.Frecuencia,
+        dr.Duracion
+    FROM RECETA r
+    INNER JOIN ATENCION a ON r.IdAtencion = a.IdAtencion
+    INNER JOIN CITA c ON a.IdCita = c.IdCita
+    INNER JOIN PACIENTE p ON c.IdPaciente = p.IdPaciente
+    INNER JOIN DETALLE_RECETA dr ON r.IdReceta = dr.IdReceta
+    INNER JOIN MEDICAMENTO m ON dr.IdMedicamento = m.IdMedicamento
+    ORDER BY r.FechaReceta DESC, r.IdReceta DESC
+END
+GO
+
+
+USE ClinicaDB;
+GO
+
+CREATE OR ALTER PROC USP_ReporteDiagnosticosFrecuentes
+AS
+BEGIN
+    SELECT
+        d.IdDiagnostico,
+        d.Descripcion,
+        d.TipoDiagnostico,
+        COUNT(*) AS Cantidad
+    FROM ATENCION_DIAGNOSTICO ad
+    INNER JOIN DIAGNOSTICO d
+        ON ad.IdDiagnostico = d.IdDiagnostico
+    GROUP BY
+        d.IdDiagnostico,
+        d.Descripcion,
+        d.TipoDiagnostico
+    ORDER BY Cantidad DESC, d.Descripcion
 END
 GO

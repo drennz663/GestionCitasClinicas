@@ -3,8 +3,9 @@ package modelo;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import interfaces.Reporteable;
 
-public class Atencion {
+public class Atencion implements Reporteable {
 
     private int idAtencion;
     private Cita cita;
@@ -104,5 +105,15 @@ public class Atencion {
         }
 
         diagnosticos.remove(diagnostico);
+    }
+    
+    @Override
+    public String generarReporte() {
+        return "ATENCION MEDICA\n"
+             + "========================================\n"
+             + "Paciente: " + getPaciente().getNombreCompleto()
+             + "\nMedico: " + getMedico().getNombreCompleto()
+             + "\nFecha: " + getFechaAtencion()
+             + "\nMotivo: " + getMotivo();
     }
 }
