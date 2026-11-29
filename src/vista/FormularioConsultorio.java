@@ -20,7 +20,8 @@ public class FormularioConsultorio extends JDialog {
     private boolean guardado = false;
 
     public FormularioConsultorio(Window padre, Consultorio consultorio) {
-        super(padre, consultorio == null ? "Agregar Consultorio" : "Editar Consultorio", ModalityType.APPLICATION_MODAL);
+        super(padre, consultorio == null ? "Agregar Consultorio" : "Editar Consultorio",
+                ModalityType.APPLICATION_MODAL);
         Iconos.configurarVentana(this, "consultorio");
         this.consultorio = consultorio;
 
@@ -52,7 +53,8 @@ public class FormularioConsultorio extends JDialog {
 
         // BOTONES
         JButton btnCancelar = new JButton("Cancelar", Iconos.cargar("circle-x"));
-        JButton btnGuardar = new JButton(consultorio == null ? "Guardar consultorio" : "Guardar cambios", Iconos.cargar("save"));
+        JButton btnGuardar = new JButton(consultorio == null ? "Guardar consultorio" : "Guardar cambios",
+                Iconos.cargar("save"));
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
         botones.setBorder(BorderFactory.createEmptyBorder(5, 20, 15, 20));
         botones.add(btnCancelar);
@@ -60,7 +62,8 @@ public class FormularioConsultorio extends JDialog {
         add(botones, BorderLayout.SOUTH);
 
         // CARGAR DATOS
-        if (consultorio != null) cargarDatos();
+        if (consultorio != null)
+            cargarDatos();
 
         // EVENTOS
         btnCancelar.addActionListener(e -> dispose());
@@ -79,10 +82,9 @@ public class FormularioConsultorio extends JDialog {
     private void guardar() {
         try {
             Consultorio datos = new Consultorio(
-                txtNombre.getText().trim(),
-                txtDistrito.getText().trim(),
-                txtDireccion.getText().trim()
-            );
+                    txtNombre.getText().trim(),
+                    txtDistrito.getText().trim(),
+                    txtDireccion.getText().trim());
 
             if (consultorio == null) {
                 ConsultorioDAO.registrar(datos);
@@ -93,8 +95,8 @@ public class FormularioConsultorio extends JDialog {
 
             guardado = true;
             Mensajes.exito(this, consultorio == null
-                ? "Consultorio registrado correctamente"
-                : "Consultorio actualizado correctamente");
+                    ? "Consultorio registrado correctamente"
+                    : "Consultorio actualizado correctamente");
             dispose();
 
         } catch (Exception e) {

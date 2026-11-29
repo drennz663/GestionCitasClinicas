@@ -21,377 +21,377 @@ import interfaces.Consultable;
 
 public class PanelMedicos extends JPanel {
 
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	private DefaultTableModel modelo;
-	private JTable tabla;
+    private DefaultTableModel modelo;
+    private JTable tabla;
 
-	private List<Medico> medicos = new ArrayList<>();
+    private List<Medico> medicos = new ArrayList<>();
 
-	// BUSCADOR
-	private JTextField txtBuscar = new JTextField(25) {
-		private static final long serialVersionUID = 1L;
+    // BUSCADOR
+    private JTextField txtBuscar = new JTextField(25) {
+        private static final long serialVersionUID = 1L;
 
-		@Override
-		protected void paintComponent(Graphics g) {
-			super.paintComponent(g);
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
 
-			if (getText().isEmpty()) {
-				g.setColor(Color.GRAY);
-				g.setFont(getFont());
-				g.drawString("Buscar por DNI, nombres o CMP...", 8, getHeight() / 2 + 5);
-			}
-		}
-	};
+            if (getText().isEmpty()) {
+                g.setColor(Color.GRAY);
+                g.setFont(getFont());
+                g.drawString("Buscar por DNI, nombres o CMP...", 8, getHeight() / 2 + 5);
+            }
+        }
+    };
 
-	public PanelMedicos() {
+    public PanelMedicos() {
 
-		setLayout(new BorderLayout(10, 15));
-		setBackground(new Color(245, 248, 250));
-		setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
+        setLayout(new BorderLayout(10, 15));
+        setBackground(new Color(245, 248, 250));
+        setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
 
-		// TITULO
-		JLabel titulo = new JLabel("GESTION DE MEDICOS");
-		titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
-		titulo.setForeground(new Color(25, 70, 100));
+        // TITULO
+        JLabel titulo = new JLabel("GESTION DE MEDICOS");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
+        titulo.setForeground(new Color(25, 70, 100));
 
-		// BUSCADOR
-		JPanel buscador = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-		buscador.setOpaque(false);
+        // BUSCADOR
+        JPanel buscador = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        buscador.setOpaque(false);
 
-		txtBuscar.setPreferredSize(new Dimension(280, 28));
-		buscador.add(txtBuscar);
+        txtBuscar.setPreferredSize(new Dimension(280, 28));
+        buscador.add(txtBuscar);
 
-		// BOTONES
-		JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
-		JButton btnEditar = new JButton("Editar", Iconos.cargar("pencil"));
-		JButton btnEliminar = new JButton("Eliminar", Iconos.cargar("trash-2"));
-		JButton btnActivar = new JButton("Activar", Iconos.cargar("check-circle"));
-		JButton btnReporte = new JButton("Reporte", Iconos.cargar("file-text"));
-		JButton btnRecargar = new JButton(Iconos.cargar("refresh-cw"));
+        // BOTONES
+        JButton btnAgregar = new JButton("Agregar", Iconos.cargar("plus"));
+        JButton btnEditar = new JButton("Editar", Iconos.cargar("pencil"));
+        JButton btnEliminar = new JButton("Eliminar", Iconos.cargar("trash-2"));
+        JButton btnActivar = new JButton("Activar", Iconos.cargar("check-circle"));
+        JButton btnReporte = new JButton("Reporte", Iconos.cargar("file-text"));
+        JButton btnRecargar = new JButton(Iconos.cargar("refresh-cw"));
 
-		btnAgregar.setPreferredSize(new Dimension(110, 28));
-		btnEditar.setPreferredSize(new Dimension(100, 28));
-		btnEliminar.setPreferredSize(new Dimension(110, 28));
-		btnReporte.setPreferredSize(new Dimension(110, 28));
-		btnRecargar.setPreferredSize(new Dimension(42, 28));
+        btnAgregar.setPreferredSize(new Dimension(110, 28));
+        btnEditar.setPreferredSize(new Dimension(100, 28));
+        btnEliminar.setPreferredSize(new Dimension(110, 28));
+        btnReporte.setPreferredSize(new Dimension(110, 28));
+        btnRecargar.setPreferredSize(new Dimension(42, 28));
 
-		btnRecargar.setToolTipText("Recargar lista de médicos");
+        btnRecargar.setToolTipText("Recargar lista de médicos");
 
-		JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-		botones.setOpaque(false);
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        botones.setOpaque(false);
 
-		botones.add(btnAgregar);
-		botones.add(btnEditar);
-		botones.add(btnEliminar);
-		botones.add(btnActivar);
-		botones.add(btnReporte);
-		botones.add(btnRecargar);
+        botones.add(btnAgregar);
+        botones.add(btnEditar);
+        botones.add(btnEliminar);
+        botones.add(btnActivar);
+        botones.add(btnReporte);
+        botones.add(btnRecargar);
 
-		// HERRAMIENTAS
-		JPanel herramientas = new JPanel(new BorderLayout(10, 0));
-		herramientas.setOpaque(false);
+        // HERRAMIENTAS
+        JPanel herramientas = new JPanel(new BorderLayout(10, 0));
+        herramientas.setOpaque(false);
 
-		herramientas.add(buscador, BorderLayout.WEST);
-		herramientas.add(botones, BorderLayout.EAST);
+        herramientas.add(buscador, BorderLayout.WEST);
+        herramientas.add(botones, BorderLayout.EAST);
 
-		// PANEL SUPERIOR
-		JPanel superior = new JPanel(new BorderLayout(10, 15));
-		superior.setOpaque(false);
+        // PANEL SUPERIOR
+        JPanel superior = new JPanel(new BorderLayout(10, 15));
+        superior.setOpaque(false);
 
-		superior.add(titulo, BorderLayout.NORTH);
-		superior.add(herramientas, BorderLayout.SOUTH);
+        superior.add(titulo, BorderLayout.NORTH);
+        superior.add(herramientas, BorderLayout.SOUTH);
 
-		add(superior, BorderLayout.NORTH);
+        add(superior, BorderLayout.NORTH);
 
-		// TABLA
-		String[] columnas = { "ID", "DNI", "Nombres", "Apellido Paterno", "Apellido Materno", "Fecha Nacimiento",
-				"Sexo", "CMP", "Especialidades", "Estado" };
+        // TABLA
+        String[] columnas = {"ID", "DNI", "Nombres", "Apellido Paterno", "Apellido Materno", "Fecha Nacimiento",
+                "Sexo", "CMP", "Especialidades", "Estado"};
 
-		modelo = new DefaultTableModel(columnas, 0) {
+        modelo = new DefaultTableModel(columnas, 0) {
 
-			private static final long serialVersionUID = 1L;
+            private static final long serialVersionUID = 1L;
 
-			@Override
-			public boolean isCellEditable(int fila, int columna) {
-				return false;
-			}
-		};
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
 
-		tabla = new JTable(modelo);
+        tabla = new JTable(modelo);
 
-		int[] anchos = { 50, 100, 140, 150, 150, 140, 60, 100, 250, 80 };
+        int[] anchos = {50, 100, 140, 150, 150, 140, 60, 100, 250, 80};
 
-		Tablas.configurar(tabla, anchos);
+        Tablas.configurar(tabla, anchos);
 
-		add(new JScrollPane(tabla), BorderLayout.CENTER);
+        add(new JScrollPane(tabla), BorderLayout.CENTER);
 
-		// EVENTOS
-		btnAgregar.addActionListener(e -> agregarMedico());
-		btnEditar.addActionListener(e -> editarMedico());
-		btnEliminar.addActionListener(e -> eliminarMedico());
-		btnRecargar.addActionListener(e -> cargarMedicos());
-		btnReporte.addActionListener(e -> verReporte());
-		btnActivar.addActionListener(e -> activarMedico());
+        // EVENTOS
+        btnAgregar.addActionListener(e -> agregarMedico());
+        btnEditar.addActionListener(e -> editarMedico());
+        btnEliminar.addActionListener(e -> eliminarMedico());
+        btnRecargar.addActionListener(e -> cargarMedicos());
+        btnReporte.addActionListener(e -> verReporte());
+        btnActivar.addActionListener(e -> activarMedico());
 
-		// BUSQUEDA EN TIEMPO REAL
-		txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
+        // BUSQUEDA EN TIEMPO REAL
+        txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
 
-			public void insertUpdate(DocumentEvent e) {
-				mostrarMedicos();
-			}
+            public void insertUpdate(DocumentEvent e) {
+                mostrarMedicos();
+            }
 
-			public void removeUpdate(DocumentEvent e) {
-				mostrarMedicos();
-			}
+            public void removeUpdate(DocumentEvent e) {
+                mostrarMedicos();
+            }
 
-			public void changedUpdate(DocumentEvent e) {
-				mostrarMedicos();
-			}
-		});
+            public void changedUpdate(DocumentEvent e) {
+                mostrarMedicos();
+            }
+        });
 
-		cargarMedicos();
-	}
+        cargarMedicos();
+    }
 
-	// CARGAR MEDICOS DESDE LA BD
-	private void cargarMedicos() {
+    // CARGAR MEDICOS DESDE LA BD
+    private void cargarMedicos() {
 
-		try {
-			medicos = MedicoDao.listar();
-			mostrarMedicos();
+        try {
+            medicos = MedicoDao.listar();
+            mostrarMedicos();
 
-		} catch (SQLException e) {
-			Mensajes.error(this, "Error al cargar médicos: " + e.getMessage());
-		}
-	}
+        } catch (SQLException e) {
+            Mensajes.error(this, "Error al cargar médicos: " + e.getMessage());
+        }
+    }
 
-	// MOSTRAR MEDICOS
-	private void mostrarMedicos() {
+    // MOSTRAR MEDICOS
+    private void mostrarMedicos() {
 
-		String buscar = txtBuscar.getText().trim().toLowerCase();
+        String buscar = txtBuscar.getText().trim().toLowerCase();
 
-		modelo.setRowCount(0);
+        modelo.setRowCount(0);
 
-		for (Medico m : medicos) {
+        for (Medico m : medicos) {
 
-			String dni = m.getDni() == null ? "" : m.getDni().toLowerCase();
+            String dni = m.getDni() == null ? "" : m.getDni().toLowerCase();
 
-			String nombres = m.getNombres() == null ? "" : m.getNombres().toLowerCase();
+            String nombres = m.getNombres() == null ? "" : m.getNombres().toLowerCase();
 
-			String apellidoPaterno = m.getApellidoPaterno() == null ? "" : m.getApellidoPaterno().toLowerCase();
+            String apellidoPaterno = m.getApellidoPaterno() == null ? "" : m.getApellidoPaterno().toLowerCase();
 
-			String apellidoMaterno = m.getApellidoMaterno() == null ? "" : m.getApellidoMaterno().toLowerCase();
+            String apellidoMaterno = m.getApellidoMaterno() == null ? "" : m.getApellidoMaterno().toLowerCase();
 
-			String cmp = m.getCmp() == null ? "" : m.getCmp().toLowerCase();
+            String cmp = m.getCmp() == null ? "" : m.getCmp().toLowerCase();
 
-			String especialidades = m.getEspecialidades().stream().map(Especialidad::getDescripcion)
-					.collect(Collectors.joining(", "));
+            String especialidades = m.getEspecialidades().stream().map(Especialidad::getDescripcion)
+                    .collect(Collectors.joining(", "));
 
-			String especialidadesBuscar = especialidades.toLowerCase();
+            String especialidadesBuscar = especialidades.toLowerCase();
 
-			// FILTRAR POR DNI, NOMBRES, APELLIDOS, CMP O ESPECIALIDAD
-			boolean coincide = dni.contains(buscar) || nombres.contains(buscar) || apellidoPaterno.contains(buscar)
-					|| apellidoMaterno.contains(buscar) || cmp.contains(buscar)
-					|| especialidadesBuscar.contains(buscar);
+            // FILTRAR POR DNI, NOMBRES, APELLIDOS, CMP O ESPECIALIDAD
+            boolean coincide = dni.contains(buscar) || nombres.contains(buscar) || apellidoPaterno.contains(buscar)
+                    || apellidoMaterno.contains(buscar) || cmp.contains(buscar)
+                    || especialidadesBuscar.contains(buscar);
 
-			if (!coincide) {
-				continue;
-			}
+            if (!coincide) {
+                continue;
+            }
 
-			modelo.addRow(new Object[] {
+            modelo.addRow(new Object[]{
 
-					m.getIdMedico(), m.getDni(), m.getNombres(), m.getApellidoPaterno(), m.getApellidoMaterno(),
-					m.getFechaNacimiento(), m.getSexo(), m.getCmp(), especialidades,
-					m.isActivo() ? "Activo" : "Inactivo" });
-		}
-	}
+                    m.getIdMedico(), m.getDni(), m.getNombres(), m.getApellidoPaterno(), m.getApellidoMaterno(),
+                    m.getFechaNacimiento(), m.getSexo(), m.getCmp(), especialidades,
+                    m.isActivo() ? "Activo" : "Inactivo"});
+        }
+    }
 
-	// AGREGAR MEDICO
-	private void agregarMedico() {
+    // AGREGAR MEDICO
+    private void agregarMedico() {
 
-		FormularioMedico formulario = new FormularioMedico(SwingUtilities.getWindowAncestor(this), null);
+        FormularioMedico formulario = new FormularioMedico(SwingUtilities.getWindowAncestor(this), null);
 
-		formulario.setVisible(true);
+        formulario.setVisible(true);
 
-		cargarMedicos();
-	}
+        cargarMedicos();
+    }
 
-	// EDITAR MEDICO
-	private void editarMedico() {
+    // EDITAR MEDICO
+    private void editarMedico() {
 
-		int fila = tabla.getSelectedRow();
+        int fila = tabla.getSelectedRow();
 
-		if (fila == -1) {
+        if (fila == -1) {
 
-			Mensajes.advertencia(this, "Seleccione un médico para editar");
+            Mensajes.advertencia(this, "Seleccione un médico para editar");
 
-			return;
-		}
+            return;
+        }
 
-		int id = (int) tabla.getValueAt(fila, 0);
+        int id = (int) tabla.getValueAt(fila, 0);
 
-		Medico seleccionado = null;
+        Medico seleccionado = null;
 
-		for (Medico m : medicos) {
+        for (Medico m : medicos) {
 
-			if (m.getIdMedico() == id) {
-				seleccionado = m;
-				break;
-			}
-		}
+            if (m.getIdMedico() == id) {
+                seleccionado = m;
+                break;
+            }
+        }
 
-		if (seleccionado == null) {
+        if (seleccionado == null) {
 
-			Mensajes.error(this, "Médico no encontrado");
+            Mensajes.error(this, "Médico no encontrado");
 
-			return;
-		}
+            return;
+        }
 
-		FormularioMedico formulario = new FormularioMedico(SwingUtilities.getWindowAncestor(this), seleccionado);
+        FormularioMedico formulario = new FormularioMedico(SwingUtilities.getWindowAncestor(this), seleccionado);
 
-		formulario.setVisible(true);
+        formulario.setVisible(true);
 
-		cargarMedicos();
-	}
+        cargarMedicos();
+    }
 
-	// ELIMINAR MEDICO
-	private void eliminarMedico() {
+    // ELIMINAR MEDICO
+    private void eliminarMedico() {
 
-		int fila = tabla.getSelectedRow();
+        int fila = tabla.getSelectedRow();
 
-		if (fila == -1) {
+        if (fila == -1) {
 
-			Mensajes.advertencia(this, "Seleccione un médico para desactivar");
+            Mensajes.advertencia(this, "Seleccione un médico para desactivar");
 
-			return;
-		}
+            return;
+        }
 
-		int id = (int) tabla.getValueAt(fila, 0);
+        int id = (int) tabla.getValueAt(fila, 0);
 
-		Medico seleccionado = buscarMedico(id);
+        Medico seleccionado = buscarMedico(id);
 
-		if (seleccionado == null) {
-			Mensajes.error(this, "Médico no encontrado");
-			return;
-		}
+        if (seleccionado == null) {
+            Mensajes.error(this, "Médico no encontrado");
+            return;
+        }
 
-		if (!seleccionado.isActivo()) {
+        if (!seleccionado.isActivo()) {
 
-			Mensajes.advertencia(this, "El médico ya se encuentra inactivo");
+            Mensajes.advertencia(this, "El médico ya se encuentra inactivo");
 
-			return;
-		}
+            return;
+        }
 
-		if (Mensajes.confirmar(this, "¿Desea desactivar al médico seleccionado?")) {
+        if (Mensajes.confirmar(this, "¿Desea desactivar al médico seleccionado?")) {
 
-			try {
+            try {
 
-				boolean resultado = MedicoDao.desactivar(id);
+                boolean resultado = MedicoDao.desactivar(id);
 
-				if (resultado) {
+                if (resultado) {
 
-					Mensajes.informar(this, "Médico desactivado correctamente");
+                    Mensajes.informar(this, "Médico desactivado correctamente");
 
-					cargarMedicos();
+                    cargarMedicos();
 
-				} else {
+                } else {
 
-					Mensajes.advertencia(this, "No se pudo desactivar al médico");
-				}
+                    Mensajes.advertencia(this, "No se pudo desactivar al médico");
+                }
 
-			} catch (SQLException e) {
+            } catch (SQLException e) {
 
-				Mensajes.error(this, "Error al desactivar médico: " + e.getMessage());
-			}
-		}
-	}
-	// ACTIVAR MEDICO
+                Mensajes.error(this, "Error al desactivar médico: " + e.getMessage());
+            }
+        }
+    }
+    // ACTIVAR MEDICO
 
-	private void activarMedico() {
+    private void activarMedico() {
 
-		int fila = tabla.getSelectedRow();
+        int fila = tabla.getSelectedRow();
 
-		if (fila == -1) {
+        if (fila == -1) {
 
-			Mensajes.advertencia(this, "Seleccione un médico para activar");
+            Mensajes.advertencia(this, "Seleccione un médico para activar");
 
-			return;
-		}
+            return;
+        }
 
-		int id = (int) tabla.getValueAt(fila, 0);
+        int id = (int) tabla.getValueAt(fila, 0);
 
-		Medico seleccionado = buscarMedico(id);
+        Medico seleccionado = buscarMedico(id);
 
-		if (seleccionado == null) {
-			Mensajes.error(this, "Médico no encontrado");
-			return;
-		}
+        if (seleccionado == null) {
+            Mensajes.error(this, "Médico no encontrado");
+            return;
+        }
 
-		if (seleccionado.isActivo()) {
+        if (seleccionado.isActivo()) {
 
-			Mensajes.advertencia(this, "El médico ya se encuentra activo");
+            Mensajes.advertencia(this, "El médico ya se encuentra activo");
 
-			return;
-		}
+            return;
+        }
 
-		if (Mensajes.confirmar(this, "¿Desea activar nuevamente a este médico?")) {
+        if (Mensajes.confirmar(this, "¿Desea activar nuevamente a este médico?")) {
 
-			try {
+            try {
 
-				boolean resultado = MedicoDao.activar(id);
+                boolean resultado = MedicoDao.activar(id);
 
-				if (resultado) {
+                if (resultado) {
 
-					Mensajes.informar(this, "Médico activado correctamente");
+                    Mensajes.informar(this, "Médico activado correctamente");
 
-					cargarMedicos();
+                    cargarMedicos();
 
-				} else {
+                } else {
 
-					Mensajes.advertencia(this, "No se pudo activar al médico");
-				}
+                    Mensajes.advertencia(this, "No se pudo activar al médico");
+                }
 
-			} catch (SQLException e) {
+            } catch (SQLException e) {
 
-				Mensajes.error(this, "Error al activar médico: " + e.getMessage());
-			}
-		}
-	}
+                Mensajes.error(this, "Error al activar médico: " + e.getMessage());
+            }
+        }
+    }
 
-	// BUSCAR MEDICO POR ID
+    // BUSCAR MEDICO POR ID
 
-	private Medico buscarMedico(int id) {
-		for (Medico m : medicos) {
-			if (m.getIdMedico() == id) {
-				return m;
-			}
-		}
-		return null;
-	}
+    private Medico buscarMedico(int id) {
+        for (Medico m : medicos) {
+            if (m.getIdMedico() == id) {
+                return m;
+            }
+        }
+        return null;
+    }
 
-	// REPORTE GENERAL DE MEDICOS
-	private void verReporte() {
-		StringBuilder reporte = new StringBuilder();
-		reporte.append("REPORTE GENERAL DE MEDICOS\n");
-		reporte.append("========================================\n");
-		reporte.append("Total de medicos: ").append(medicos.size()).append("\n\n");
+    // REPORTE GENERAL DE MEDICOS
+    private void verReporte() {
+        StringBuilder reporte = new StringBuilder();
+        reporte.append("REPORTE GENERAL DE MEDICOS\n");
+        reporte.append("========================================\n");
+        reporte.append("Total de medicos: ").append(medicos.size()).append("\n\n");
 
-		for (Medico medico : medicos) {
-			Consultable consultable = medico;
-			reporte.append(consultable.mostrarInformacion());
-			reporte.append("\n----------------------------------------\n\n");
-		}
+        for (Medico medico : medicos) {
+            Consultable consultable = medico;
+            reporte.append(consultable.mostrarInformacion());
+            reporte.append("\n----------------------------------------\n\n");
+        }
 
-		JTextArea txtReporte = new JTextArea(reporte.toString());
-		txtReporte.setEditable(false);
-		txtReporte.setFont(new Font("Monospaced", Font.PLAIN, 13));
-		txtReporte.setMargin(new Insets(15, 15, 15, 15));
-		txtReporte.setCaretPosition(0);
+        JTextArea txtReporte = new JTextArea(reporte.toString());
+        txtReporte.setEditable(false);
+        txtReporte.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        txtReporte.setMargin(new Insets(15, 15, 15, 15));
+        txtReporte.setCaretPosition(0);
 
-		JScrollPane scroll = new JScrollPane(txtReporte);
-		scroll.setPreferredSize(new Dimension(600, 450));
+        JScrollPane scroll = new JScrollPane(txtReporte);
+        scroll.setPreferredSize(new Dimension(600, 450));
 
-		Mensajes.reporte(this, scroll, "Reporte general de medicos");
-	}
+        Mensajes.reporte(this, scroll, "Reporte general de medicos");
+    }
 
 }

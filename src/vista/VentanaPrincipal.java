@@ -41,7 +41,6 @@ public class VentanaPrincipal extends JFrame {
         pestanas.setFont(new Font("SansSerif", Font.BOLD, 13));
         pestanas.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
 
-
         pestanas.addTab("Inicio", Iconos.cargar("house"), new PanelInicio());
         pestanas.addTab("Pacientes", Iconos.cargar("users"), new PanelPacientes());
         pestanas.addTab("Medicos", Iconos.cargar("stethoscope"), new PanelMedicos());
@@ -53,7 +52,5 @@ public class VentanaPrincipal extends JFrame {
 
         add(pestanas, BorderLayout.CENTER);
     }
-
-
 
 }

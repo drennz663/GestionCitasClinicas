@@ -11,7 +11,6 @@ import modelo.Diagnostico;
 
 public class DiagnosticoDAO {
 
-    
     public record AtencionResumen(int idAtencion, LocalDate fecha, String motivo, String dni, String paciente) {
         @Override
         public String toString() {
@@ -21,7 +20,7 @@ public class DiagnosticoDAO {
 
     public static void registrar(Diagnostico d) throws SQLException {
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_RegistrarDiagnostico(?,?)}")) {
+                CallableStatement cs = cn.prepareCall("{call USP_RegistrarDiagnostico(?,?)}")) {
 
             cs.setString(1, d.getDescripcion());
             cs.setString(2, d.getTipoDiagnostico());
@@ -42,8 +41,8 @@ public class DiagnosticoDAO {
         List<Diagnostico> lista = new ArrayList<>();
 
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_ListarDiagnosticos}");
-             ResultSet rs = cs.executeQuery()) {
+                CallableStatement cs = cn.prepareCall("{call USP_ListarDiagnosticos}");
+                ResultSet rs = cs.executeQuery()) {
 
             while (rs.next()) {
                 lista.add(armar(rs));
@@ -55,7 +54,7 @@ public class DiagnosticoDAO {
         List<Diagnostico> lista = new ArrayList<>();
 
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_ListarDiagnosticosPorAtencion(?)}")) {
+                CallableStatement cs = cn.prepareCall("{call USP_ListarDiagnosticosPorAtencion(?)}")) {
 
             cs.setInt(1, idAtencion);
             try (ResultSet rs = cs.executeQuery()) {
@@ -70,17 +69,16 @@ public class DiagnosticoDAO {
         List<AtencionResumen> lista = new ArrayList<>();
 
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_ListarAtencionesResumen}");
-             ResultSet rs = cs.executeQuery()) {
+                CallableStatement cs = cn.prepareCall("{call USP_ListarAtencionesResumen}");
+                ResultSet rs = cs.executeQuery()) {
 
             while (rs.next()) {
                 lista.add(new AtencionResumen(
-                    rs.getInt("IdAtencion"),
-                    rs.getDate("FechaAtencion").toLocalDate(),
-                    rs.getString("Motivo"),
-                    rs.getString("DNI"),
-                    rs.getString("Paciente")
-                ));
+                        rs.getInt("IdAtencion"),
+                        rs.getDate("FechaAtencion").toLocalDate(),
+                        rs.getString("Motivo"),
+                        rs.getString("DNI"),
+                        rs.getString("Paciente")));
             }
         }
         return lista;
@@ -88,25 +86,24 @@ public class DiagnosticoDAO {
 
     private static Diagnostico armar(ResultSet rs) throws SQLException {
         Diagnostico d = new Diagnostico(
-            rs.getString("Descripcion"),
-            rs.getString("TipoDiagnostico")
-        );
+                rs.getString("Descripcion"),
+                rs.getString("TipoDiagnostico"));
         d.setIdDiagnostico(rs.getInt("IdDiagnostico"));
         return d;
     }
-    
-    // Método para modificar un diagnóstico existente
-    public static boolean modificar(Diagnostico d) throws SQLException { 
-    
-        try (Connection cn = Conexion.conectar();
-            CallableStatement cs = cn.prepareCall("{call USP_ModificarDiagnostico(?,?,?)}")) {
 
-            cs.setString(1, d.getDescripcion()); 
-            cs.setString(2, d.getTipoDiagnostico()); 
-            cs.setInt(3, d.getIdDiagnostico()); 
+    // Método para modificar un diagnóstico existente
+    public static boolean modificar(Diagnostico d) throws SQLException {
+
+        try (Connection cn = Conexion.conectar();
+                CallableStatement cs = cn.prepareCall("{call USP_ModificarDiagnostico(?,?,?)}")) {
+
+            cs.setString(1, d.getDescripcion());
+            cs.setString(2, d.getTipoDiagnostico());
+            cs.setInt(3, d.getIdDiagnostico());
 
             int filas = cs.executeUpdate();
             return filas > 0;
         }
-   }
+    }
 }

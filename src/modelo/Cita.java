@@ -18,7 +18,6 @@ public class Cita {
         setEstado(estado);
     }
 
-
     public int getIdCita() {
         return idCita;
     }
@@ -50,7 +49,6 @@ public class Cita {
     public LocalTime getHora() {
         return turno.getHoraInicio();
     }
-
 
     public void setIdCita(int idCita) {
         if (idCita <= 0) {
@@ -100,17 +98,17 @@ public class Cita {
     }
 
     // VALIDAR SI EL MEDICO YA TIENE UNA CITA - RF-17
-	public static boolean tieneCita(List<Cita> citas, Turno turno, int idCitaActual) {
-		for (Cita c : citas) {
-			if (c.getIdCita() != idCitaActual
-					&& (c.getEstado().equals("PROGRAMADA") || c.getEstado().equals("CONFIRMADA"))
-					&& c.getMedico().getIdMedico() == turno.getHorario().getMedico().getIdMedico()
-					&& c.getFecha().equals(turno.getFecha())
-					&& turno.getHoraInicio().isBefore(c.getTurno().getHoraFin())
-					&& turno.getHoraFin().isAfter(c.getHora())) {
-				return true;
-			}
-		}
-		return false;
-	}
+    public static boolean tieneCita(List<Cita> citas, Turno turno, int idCitaActual) {
+        for (Cita c : citas) {
+            if (c.getIdCita() != idCitaActual
+                    && (c.getEstado().equals("PROGRAMADA") || c.getEstado().equals("CONFIRMADA"))
+                    && c.getMedico().getIdMedico() == turno.getHorario().getMedico().getIdMedico()
+                    && c.getFecha().equals(turno.getFecha())
+                    && turno.getHoraInicio().isBefore(c.getTurno().getHoraFin())
+                    && turno.getHoraFin().isAfter(c.getHora())) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

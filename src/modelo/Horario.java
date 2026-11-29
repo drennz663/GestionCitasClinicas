@@ -90,9 +90,9 @@ public class Horario {
                 && horaFin.isAfter(otro.horaInicio);
     }
 
-
     // VALIDAR CRUCE CON OTROS HORARIOS
-    public static boolean validarCruce(List<Horario> horarios, Horario actual, int dia, LocalTime inicio, LocalTime fin) {
+    public static boolean validarCruce(List<Horario> horarios, Horario actual, int dia, LocalTime inicio,
+            LocalTime fin) {
         for (Horario h : horarios) {
             if (h != actual && h.getMedico().getDni().equals(actual.getMedico().getDni())
                     && h.getDiaSemana() == dia
@@ -103,6 +103,5 @@ public class Horario {
         }
         return false;
     }
-
 
 }

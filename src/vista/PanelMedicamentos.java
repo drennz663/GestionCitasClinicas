@@ -113,8 +113,6 @@ public class PanelMedicamentos extends JPanel {
         return panel;
     }
 
-
-    
     // RF-39: búsqueda
 
     private void buscarMedicamentos() {
@@ -126,10 +124,6 @@ public class PanelMedicamentos extends JPanel {
             Mensajes.error(this, "Error al buscar medicamentos: " + e.getMessage());
         }
     }
-
-
-
-
 
     private static DefaultTableModel crearModelo() {
         return new DefaultTableModel(COLUMNAS, 0) {
@@ -148,6 +142,5 @@ public class PanelMedicamentos extends JPanel {
             modelo.addRow(new Object[]{m.getIdMedicamento(), m.getDescripcion()});
         }
     }
-
 
 }

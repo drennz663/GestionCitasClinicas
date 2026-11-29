@@ -17,7 +17,6 @@ public class DetalleReceta {
         setDuracion(duracion);
     }
 
-
     public int getIdDetalleReceta() {
         return idDetalleReceta;
     }
@@ -41,7 +40,6 @@ public class DetalleReceta {
     public int getDuracion() {
         return duracion;
     }
-
 
     public void setIdDetalleReceta(int idDetalleReceta) {
         if (idDetalleReceta <= 0) {

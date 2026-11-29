@@ -19,7 +19,7 @@ public class RecetaDAO {
     private static List<String> consultar(String sql, Object parametro) throws SQLException {
         List<String> lineas = new ArrayList<>();
         try (Connection con = Conexion.conectar();
-             CallableStatement cs = con.prepareCall(sql)) {
+                CallableStatement cs = con.prepareCall(sql)) {
             cs.setObject(1, parametro);
             try (ResultSet rs = cs.executeQuery()) {
                 while (rs.next()) {
@@ -90,26 +90,22 @@ public class RecetaDAO {
 
                     ps.setInt(
                             1,
-                            receta.getAtencion().getIdAtencion()
-                    );
+                            receta.getAtencion().getIdAtencion());
 
                     ps.setDate(
                             2,
-                            Date.valueOf(receta.getFechaReceta())
-                    );
+                            Date.valueOf(receta.getFechaReceta()));
 
                     if (ps.executeUpdate() == 0) {
                         throw new SQLException(
-                                "No se pudo registrar la receta"
-                        );
+                                "No se pudo registrar la receta");
                     }
 
                     try (ResultSet rs = ps.getGeneratedKeys()) {
 
                         if (!rs.next()) {
                             throw new SQLException(
-                                    "No se pudo recuperar el ID de la receta"
-                            );
+                                    "No se pudo recuperar el ID de la receta");
                         }
 
                         receta.setIdReceta(rs.getInt(1));
@@ -125,8 +121,7 @@ public class RecetaDAO {
 
                         ps.setInt(
                                 2,
-                                detalle.getMedicamento().getIdMedicamento()
-                        );
+                                detalle.getMedicamento().getIdMedicamento());
 
                         ps.setString(3, detalle.getDosis());
                         ps.setString(4, detalle.getFrecuencia());
@@ -134,8 +129,7 @@ public class RecetaDAO {
 
                         if (ps.executeUpdate() == 0) {
                             throw new SQLException(
-                                    "No se pudo registrar un detalle de receta"
-                            );
+                                    "No se pudo registrar un detalle de receta");
                         }
 
                         try (ResultSet rs = ps.getGeneratedKeys()) {

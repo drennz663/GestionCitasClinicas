@@ -1154,3 +1154,32 @@ BEGIN
         (SELECT COUNT(*) FROM ATENCION) AS Atenciones;
 END
 GO
+
+
+CREATE OR ALTER PROC USP_RegistrarReceta
+    @IdAtencion INT,
+    @FechaReceta DATE,
+    @IdReceta INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO RECETA (IdAtencion, FechaReceta)
+    VALUES (@IdAtencion, @FechaReceta)
+
+    SET @IdReceta = SCOPE_IDENTITY()
+END
+GO
+-- REGISTRAR MEDICAMENTO DE LA RECETA
+CREATE OR ALTER PROC USP_RegistrarDetalleReceta
+    @IdReceta INT,
+    @IdMedicamento INT,
+    @Dosis VARCHAR(100),
+    @Frecuencia VARCHAR(100),
+    @Duracion INT
+AS
+BEGIN
+    INSERT INTO DETALLE_RECETA (IdReceta, IdMedicamento, Dosis, Frecuencia, Duracion)
+    VALUES (@IdReceta, @IdMedicamento, @Dosis, @Frecuencia, @Duracion);
+END
+GO

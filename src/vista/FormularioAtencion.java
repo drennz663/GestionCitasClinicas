@@ -36,8 +36,7 @@ public class FormularioAtencion extends JDialog {
     private JSpinner spDuracion = new JSpinner(new SpinnerNumberModel(1, 1, 365, 1));
 
     private DefaultTableModel modeloReceta = new DefaultTableModel(
-            new String[]{"Medicamento", "Dosis", "Frecuencia", "Duracion"}, 0
-    ) {
+            new String[]{"Medicamento", "Dosis", "Frecuencia", "Duracion"}, 0) {
         private static final long serialVersionUID = 1L;
 
         public boolean isCellEditable(int f, int c) {
@@ -231,7 +230,8 @@ public class FormularioAtencion extends JDialog {
         btnAgregar.addActionListener(e -> {
             Diagnostico d = (Diagnostico) cbDiagnostico.getSelectedItem();
 
-            if (d == null) return;
+            if (d == null)
+                return;
 
             for (int i = 0; i < modeloDiagnosticos.size(); i++) {
                 if (modeloDiagnosticos.get(i).getIdDiagnostico() == d.getIdDiagnostico()) {
@@ -274,13 +274,11 @@ public class FormularioAtencion extends JDialog {
 
         filas.add(Formularios.fila(
                 "Medicamento", cbMedicamento,
-                "Duracion (dias)", spDuracion
-        ));
+                "Duracion (dias)", spDuracion));
 
         filas.add(Formularios.fila(
                 "Dosis", txtDosis,
-                "Frecuencia", txtFrecuencia
-        ));
+                "Frecuencia", txtFrecuencia));
 
         campos.add(filas, BorderLayout.CENTER);
 
@@ -318,43 +316,6 @@ public class FormularioAtencion extends JDialog {
         });
 
         return contenido;
-    }
-
-    private void agregarMedicamento() {
-
-        Medicamento m = (Medicamento) cbMedicamento.getSelectedItem();
-        String dosis = txtDosis.getText().trim();
-        String frecuencia = txtFrecuencia.getText().trim();
-        int duracion = (int) spDuracion.getValue();
-
-        if (m == null) {
-            Mensajes.advertencia(this, "Seleccione un medicamento");
-            return;
-        }
-
-        if (dosis.isEmpty() || dosis.length() > 100
-                || frecuencia.isEmpty() || frecuencia.length() > 100) {
-            Mensajes.advertencia(this, "Ingrese dosis y frecuencia (maximo 100 caracteres)");
-            return;
-        }
-
-        for (ItemReceta it : items) {
-            if (it.medicamento.getIdMedicamento() == m.getIdMedicamento()) {
-                Mensajes.advertencia(this, "El medicamento ya fue agregado");
-                return;
-            }
-        }
-
-
-        items.add(new ItemReceta(m, dosis, frecuencia, duracion));
-
-        modeloReceta.addRow(new Object[]{
-                m.getDescripcion(), dosis, frecuencia, duracion + " dias"
-        });
-
-        txtDosis.setText("");
-        txtFrecuencia.setText("");
-        spDuracion.setValue(1);
     }
 
     // CARGAR DIAGNOSTICOS Y MEDICAMENTOS

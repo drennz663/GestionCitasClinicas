@@ -24,7 +24,8 @@ public class AtencionDAO {
                 int id = cs.getInt(4);
                 cs.close();
 
-                if (id <= 0) throw new SQLException("No se pudo registrar la atencion");
+                if (id <= 0)
+                    throw new SQLException("No se pudo registrar la atencion");
                 atencion.setIdAtencion(id);
                 //RF-32
                 for (Diagnostico d : atencion.getDiagnosticos()) {
@@ -35,11 +36,7 @@ public class AtencionDAO {
                     cs.close();
                 }
 
-                if (receta != null && !receta.getDetalles().isEmpty()) {
-                    receta.setAtencion(atencion);      // AJUSTAR si tu Receta no tiene este setter
-                    RecetaDAO.insertar(cn, receta);
-                }
-
+                //RegistrarReceta
 
                 cn.commit();
 
@@ -53,17 +50,16 @@ public class AtencionDAO {
     // OBTENER ATENCION POR CITA
     public static Atencion obtenerPorCita(Cita cita) throws SQLException {
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_ObtenerAtencionPorCita(?)}")) {
+                CallableStatement cs = cn.prepareCall("{call USP_ObtenerAtencionPorCita(?)}")) {
 
             cs.setInt(1, cita.getIdCita());
 
             try (ResultSet rs = cs.executeQuery()) {
                 if (rs.next()) {
                     Atencion a = new Atencion(
-                        cita,
-                        rs.getDate("FechaAtencion").toLocalDate(),
-                        rs.getString("Motivo")
-                    );
+                            cita,
+                            rs.getDate("FechaAtencion").toLocalDate(),
+                            rs.getString("Motivo"));
 
                     a.setIdAtencion(rs.getInt("IdAtencion"));
                     return a;

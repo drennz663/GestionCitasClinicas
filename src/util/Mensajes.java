@@ -29,10 +29,11 @@ public class Mensajes {
 
     // CONFIRMAR UNA ACCION
     public static boolean confirmar(Component padre, String mensaje) {
-        int opcion = JOptionPane.showConfirmDialog(padre, mensaje, "Confirmar acción", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        int opcion = JOptionPane.showConfirmDialog(padre, mensaje, "Confirmar acción", JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE);
         return opcion == JOptionPane.YES_OPTION;
     }
-    
+
     // MOSTRAR REPORTE SIN ICONO
     public static void reporte(Component padre, JScrollPane scroll, String titulo) {
         JOptionPane.showMessageDialog(padre, scroll, titulo, JOptionPane.PLAIN_MESSAGE);

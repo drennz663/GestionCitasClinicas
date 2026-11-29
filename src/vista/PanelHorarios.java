@@ -41,7 +41,9 @@ public class PanelHorarios extends JPanel {
         // TABLA DE MEDICOS - IZQUIERDA
         modeloMedicos = new DefaultTableModel(new String[]{"DNI", "Nombre completo"}, 0) {
             private static final long serialVersionUID = 1L;
-            public boolean isCellEditable(int f, int c) { return false; }
+            public boolean isCellEditable(int f, int c) {
+                return false;
+            }
         };
 
         tablaMedicos = new JTable(modeloMedicos);
@@ -66,10 +68,11 @@ public class PanelHorarios extends JPanel {
 
         // TABLA DE HORARIOS - DERECHA ARRIBA
         modeloHorarios = new DefaultTableModel(
-            new String[]{"ID", "Consultorio", "Dia", "Inicio", "Fin"}, 0
-        ) {
+                new String[]{"ID", "Consultorio", "Dia", "Inicio", "Fin"}, 0) {
             private static final long serialVersionUID = 1L;
-            public boolean isCellEditable(int f, int c) { return false; }
+            public boolean isCellEditable(int f, int c) {
+                return false;
+            }
         };
 
         tablaHorarios = new JTable(modeloHorarios);
@@ -111,10 +114,11 @@ public class PanelHorarios extends JPanel {
 
         // TABLA DE TURNOS - DERECHA ABAJO
         modeloTurnos = new DefaultTableModel(
-            new String[]{"ID", "Fecha", "Inicio", "Fin", "Estado"}, 0
-        ) {
+                new String[]{"ID", "Fecha", "Inicio", "Fin", "Estado"}, 0) {
             private static final long serialVersionUID = 1L;
-            public boolean isCellEditable(int f, int c) { return false; }
+            public boolean isCellEditable(int f, int c) {
+                return false;
+            }
         };
 
         tablaTurnos = new JTable(modeloTurnos);
@@ -157,8 +161,7 @@ public class PanelHorarios extends JPanel {
 
         // DIVISION DERECHA: HORARIOS ARRIBA Y TURNOS ABAJO
         JSplitPane divisionDerecha = new JSplitPane(
-            JSplitPane.VERTICAL_SPLIT, panelHorarios, panelTurnos
-        );
+                JSplitPane.VERTICAL_SPLIT, panelHorarios, panelTurnos);
         divisionDerecha.setResizeWeight(0.5);
         divisionDerecha.setDividerLocation(220);
         divisionDerecha.setDividerSize(8);
@@ -168,8 +171,7 @@ public class PanelHorarios extends JPanel {
 
         // DIVISION PRINCIPAL: MEDICOS IZQUIERDA Y TABLAS DERECHA
         JSplitPane divisionPrincipal = new JSplitPane(
-            JSplitPane.HORIZONTAL_SPLIT, panelMedicos, divisionDerecha
-        );
+                JSplitPane.HORIZONTAL_SPLIT, panelMedicos, divisionDerecha);
         divisionPrincipal.setResizeWeight(0.28);
         divisionPrincipal.setDividerLocation(310);
         divisionPrincipal.setDividerSize(8);
@@ -185,17 +187,25 @@ public class PanelHorarios extends JPanel {
 
         // EVENTOS
         tablaMedicos.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) mostrarHorarios();
+            if (!e.getValueIsAdjusting())
+                mostrarHorarios();
         });
 
         tablaHorarios.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) mostrarTurnos();
+            if (!e.getValueIsAdjusting())
+                mostrarTurnos();
         });
 
         txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { mostrarMedicos(); }
-            public void removeUpdate(DocumentEvent e) { mostrarMedicos(); }
-            public void changedUpdate(DocumentEvent e) { mostrarMedicos(); }
+            public void insertUpdate(DocumentEvent e) {
+                mostrarMedicos();
+            }
+            public void removeUpdate(DocumentEvent e) {
+                mostrarMedicos();
+            }
+            public void changedUpdate(DocumentEvent e) {
+                mostrarMedicos();
+            }
         });
 
         btnAgregar.addActionListener(e -> agregarHorario());
@@ -249,7 +259,8 @@ public class PanelHorarios extends JPanel {
     // BUSCAR MEDICO POR DNI
     private Medico buscarMedico(String dni) {
         for (Medico m : medicos) {
-            if (m.getDni().equals(dni)) return m;
+            if (m.getDni().equals(dni))
+                return m;
         }
         return null;
     }
@@ -265,14 +276,14 @@ public class PanelHorarios extends JPanel {
 
         for (Medico m : medicos) {
             if (m.getDni().contains(texto) ||
-                m.getNombreCompleto().toLowerCase().contains(texto)) {
+                    m.getNombreCompleto().toLowerCase().contains(texto)) {
 
                 if (m.getDni().equals(dniActual)) {
                     filaSeleccionada = modeloMedicos.getRowCount();
                 }
 
                 modeloMedicos.addRow(new Object[]{
-                    m.getDni(), m.getNombreCompleto()
+                        m.getDni(), m.getNombreCompleto()
                 });
             }
         }
@@ -293,7 +304,8 @@ public class PanelHorarios extends JPanel {
     // OBTENER MEDICO SELECCIONADO
     private Medico obtenerMedicoSeleccionado() {
         int fila = tablaMedicos.getSelectedRow();
-        if (fila == -1) return null;
+        if (fila == -1)
+            return null;
         return buscarMedico(tablaMedicos.getValueAt(fila, 0).toString());
     }
 
@@ -306,7 +318,8 @@ public class PanelHorarios extends JPanel {
         modeloTurnos.setRowCount(0);
 
         Medico medico = obtenerMedicoSeleccionado();
-        if (medico == null) return;
+        if (medico == null)
+            return;
 
         int filaSeleccionada = -1;
 
@@ -318,11 +331,11 @@ public class PanelHorarios extends JPanel {
                 }
 
                 modeloHorarios.addRow(new Object[]{
-                    h.getIdHorario(),
-                    h.getConsultorio().getNombre(),
-                    h.getNombreDia(),
-                    h.getHoraInicio(),
-                    h.getHoraFin()
+                        h.getIdHorario(),
+                        h.getConsultorio().getNombre(),
+                        h.getNombreDia(),
+                        h.getHoraInicio(),
+                        h.getHoraFin()
                 });
             }
         }
@@ -340,11 +353,13 @@ public class PanelHorarios extends JPanel {
     // OBTENER HORARIO SELECCIONADO
     private Horario obtenerHorarioSeleccionado() {
         int fila = tablaHorarios.getSelectedRow();
-        if (fila == -1) return null;
+        if (fila == -1)
+            return null;
 
         int id = (int) tablaHorarios.getValueAt(fila, 0);
         for (Horario h : horarios) {
-            if (h.getIdHorario() == id) return h;
+            if (h.getIdHorario() == id)
+                return h;
         }
         return null;
     }
@@ -353,16 +368,17 @@ public class PanelHorarios extends JPanel {
     private void mostrarTurnos() {
         modeloTurnos.setRowCount(0);
         Horario horario = obtenerHorarioSeleccionado();
-        if (horario == null) return;
+        if (horario == null)
+            return;
 
         try {
             for (Turno t : TurnoDAO.listarPorHorario(horario)) {
                 modeloTurnos.addRow(new Object[]{
-                    t.getIdTurno(),
-                    t.getFecha(),
-                    t.getHoraInicio(),
-                    t.getHoraFin(),
-                    t.getEstado()
+                        t.getIdTurno(),
+                        t.getFecha(),
+                        t.getHoraInicio(),
+                        t.getHoraFin(),
+                        t.getEstado()
                 });
             }
         } catch (Exception e) {
@@ -411,7 +427,7 @@ public class PanelHorarios extends JPanel {
                     cargarDatos();
                 } else {
                     Mensajes.advertencia(this,
-                        "No se puede eliminar porque tiene turnos registrados o ya no existe");
+                            "No se puede eliminar porque tiene turnos registrados o ya no existe");
                 }
             } catch (Exception e) {
                 Mensajes.error(this, "Error al eliminar horario: " + e.getMessage());
@@ -422,11 +438,11 @@ public class PanelHorarios extends JPanel {
     // ABRIR FORMULARIO
     private void abrirFormulario(Horario h, Medico medico) {
         FormularioHorario formulario = new FormularioHorario(
-            SwingUtilities.getWindowAncestor(this), h, medico
-        );
+                SwingUtilities.getWindowAncestor(this), h, medico);
 
         formulario.setVisible(true);
-        if (formulario.isGuardado()) cargarDatos();
+        if (formulario.isGuardado())
+            cargarDatos();
     }
     // GENERAR TURNOS
     private void generarTurnos() {
@@ -440,15 +456,14 @@ public class PanelHorarios extends JPanel {
             LocalDate fecha = LocalDate.parse(txtFecha.getText().trim());
 
             if (fecha.isBefore(LocalDate.now()) ||
-                fecha.getDayOfWeek().getValue() != h.getDiaSemana()) {
+                    fecha.getDayOfWeek().getValue() != h.getDiaSemana()) {
 
-                Mensajes.advertencia(this,"La fecha debe ser actual o futura y coincidir con el dia del horario");
+                Mensajes.advertencia(this, "La fecha debe ser actual o futura y coincidir con el dia del horario");
                 return;
             }
 
             int generados = TurnoDAO.generar(
-                h, fecha, (Integer) cbMinutos.getSelectedItem()
-            );
+                    h, fecha, (Integer) cbMinutos.getSelectedItem());
 
             Mensajes.informar(this, "Turnos generados: " + generados);
             mostrarTurnos();

@@ -45,9 +45,9 @@ public class PanelConsultorios extends JPanel {
 
     // PANEL DE REGISTRO Y LISTADO DE CONSULTORIOS
     private JPanel crearPanelConsultorios() {
-    	JPanel panel = new JPanel(new BorderLayout(10, 15));
-    	panel.setBackground(new Color(245, 248, 250));
-    	panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        JPanel panel = new JPanel(new BorderLayout(10, 15));
+        panel.setBackground(new Color(245, 248, 250));
+        panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
         // BUSCADOR
         JPanel buscador = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -105,9 +105,15 @@ public class PanelConsultorios extends JPanel {
         btnRecargar.addActionListener(e -> cargarConsultorios());
 
         txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { mostrarConsultorios(); }
-            public void removeUpdate(DocumentEvent e) { mostrarConsultorios(); }
-            public void changedUpdate(DocumentEvent e) { mostrarConsultorios(); }
+            public void insertUpdate(DocumentEvent e) {
+                mostrarConsultorios();
+            }
+            public void removeUpdate(DocumentEvent e) {
+                mostrarConsultorios();
+            }
+            public void changedUpdate(DocumentEvent e) {
+                mostrarConsultorios();
+            }
         });
 
         return panel;
@@ -130,11 +136,11 @@ public class PanelConsultorios extends JPanel {
 
         for (Consultorio c : consultorios) {
             if (c.getNombre().toLowerCase().contains(texto) ||
-                c.getDistrito().toLowerCase().contains(texto)) {
+                    c.getDistrito().toLowerCase().contains(texto)) {
 
                 modelo.addRow(new Object[]{
-                    c.getIdConsultorio(), c.getNombre(),
-                    c.getDistrito(), c.getDireccion()
+                        c.getIdConsultorio(), c.getNombre(),
+                        c.getDistrito(), c.getDireccion()
                 });
             }
         }
@@ -143,11 +149,13 @@ public class PanelConsultorios extends JPanel {
     // OBTENER CONSULTORIO SELECCIONADO
     private Consultorio obtenerConsultorioSeleccionado() {
         int fila = tabla.getSelectedRow();
-        if (fila == -1) return null;
+        if (fila == -1)
+            return null;
 
         int id = (int) tabla.getValueAt(fila, 0);
         for (Consultorio c : consultorios) {
-            if (c.getIdConsultorio() == id) return c;
+            if (c.getIdConsultorio() == id)
+                return c;
         }
         return null;
     }
@@ -155,9 +163,9 @@ public class PanelConsultorios extends JPanel {
     // ABRIR FORMULARIO
     private void abrirFormulario(Consultorio c) {
         FormularioConsultorio formulario = new FormularioConsultorio(
-            SwingUtilities.getWindowAncestor(this), c
-        );
+                SwingUtilities.getWindowAncestor(this), c);
         formulario.setVisible(true);
-        if (formulario.isGuardado()) cargarConsultorios();
+        if (formulario.isGuardado())
+            cargarConsultorios();
     }
 }

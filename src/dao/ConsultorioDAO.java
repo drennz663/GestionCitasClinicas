@@ -13,25 +13,24 @@ public class ConsultorioDAO {
         List<Consultorio> consultorios = new ArrayList<>();
 
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_ListarConsultorios}");
-             ResultSet rs = cs.executeQuery()) {
+                CallableStatement cs = cn.prepareCall("{call USP_ListarConsultorios}");
+                ResultSet rs = cs.executeQuery()) {
 
             while (rs.next()) {
                 Consultorio consultorio = new Consultorio(
-                    rs.getString("Nombre"),
-                    rs.getString("Distrito"),
-                    rs.getString("Direccion")
-                );
+                        rs.getString("Nombre"),
+                        rs.getString("Distrito"),
+                        rs.getString("Direccion"));
                 consultorio.setIdConsultorio(rs.getInt("IdConsultorio"));
                 consultorios.add(consultorio);
             }
         }
         return consultorios;
     }
-    
+
     public static void registrar(Consultorio c) throws SQLException {
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_RegistrarConsultorio(?,?,?)}")) {
+                CallableStatement cs = cn.prepareCall("{call USP_RegistrarConsultorio(?,?,?)}")) {
             cs.setString(1, c.getNombre());
             cs.setString(2, c.getDistrito());
             cs.setString(3, c.getDireccion());
@@ -41,7 +40,7 @@ public class ConsultorioDAO {
 
     public static void modificar(Consultorio c) throws SQLException {
         try (Connection cn = Conexion.conectar();
-             CallableStatement cs = cn.prepareCall("{call USP_ModificarConsultorio(?,?,?,?)}")) {
+                CallableStatement cs = cn.prepareCall("{call USP_ModificarConsultorio(?,?,?,?)}")) {
             cs.setInt(1, c.getIdConsultorio());
             cs.setString(2, c.getNombre());
             cs.setString(3, c.getDistrito());

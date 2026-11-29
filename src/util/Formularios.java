@@ -10,9 +10,8 @@ public class Formularios {
     public static JPanel seccion(String nombre) {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createMatteBorder(1, 0, 0, 0, Color.LIGHT_GRAY),
-            BorderFactory.createEmptyBorder(15, 0, 12, 0)
-        ));
+                BorderFactory.createMatteBorder(1, 0, 0, 0, Color.LIGHT_GRAY),
+                BorderFactory.createEmptyBorder(15, 0, 12, 0)));
 
         JLabel titulo = new JLabel(nombre);
         titulo.setFont(new Font("SansSerif", Font.BOLD, 14));

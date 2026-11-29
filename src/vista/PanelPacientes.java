@@ -47,7 +47,6 @@ public class PanelPacientes extends JPanel {
         JButton btnReporte = new JButton("Reporte", Iconos.cargar("file-text"));
         JButton btnRecargar = new JButton(Iconos.cargar("refresh-cw"));
 
-
         btnAgregar.setPreferredSize(new Dimension(110, 28));
         btnEditar.setPreferredSize(new Dimension(100, 28));
         btnEliminar.setPreferredSize(new Dimension(110, 28));
@@ -63,7 +62,6 @@ public class PanelPacientes extends JPanel {
         botones.add(btnReporte);
         botones.add(btnRecargar);
 
-        
         JPanel herramientas = new JPanel(new BorderLayout(10, 0));
         herramientas.setOpaque(false);
         herramientas.add(buscador, BorderLayout.WEST);
@@ -76,7 +74,8 @@ public class PanelPacientes extends JPanel {
         add(superior, BorderLayout.NORTH);
 
         // TABLA
-        String[] columnas = {"ID", "DNI", "Nombres", "Apellido Paterno", "Apellido Materno", "Fecha Nacimiento", "Sexo", "Direccion", "Telefono", "Correo", "Seguro"};
+        String[] columnas = {"ID", "DNI", "Nombres", "Apellido Paterno", "Apellido Materno", "Fecha Nacimiento", "Sexo",
+                "Direccion", "Telefono", "Correo", "Seguro"};
 
         modelo = new DefaultTableModel(columnas, 0) {
             private static final long serialVersionUID = 1L;
@@ -98,14 +97,17 @@ public class PanelPacientes extends JPanel {
         btnEliminar.addActionListener(e -> eliminarPaciente());
         btnRecargar.addActionListener(e -> cargarPacientes());
         btnReporte.addActionListener(e -> verReporte());
-       
-        
-        
 
         txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { mostrarPacientes(); }
-            public void removeUpdate(DocumentEvent e) { mostrarPacientes(); }
-            public void changedUpdate(DocumentEvent e) { mostrarPacientes(); }
+            public void insertUpdate(DocumentEvent e) {
+                mostrarPacientes();
+            }
+            public void removeUpdate(DocumentEvent e) {
+                mostrarPacientes();
+            }
+            public void changedUpdate(DocumentEvent e) {
+                mostrarPacientes();
+            }
         });
 
         cargarPacientes();
@@ -126,26 +128,25 @@ public class PanelPacientes extends JPanel {
         modelo.setRowCount(0);
         for (Paciente p : Persona.buscarPersonas(pacientes, txtBuscar.getText())) {
             modelo.addRow(new Object[]{
-                p.getIdPaciente(), 
-                p.getDni(), 
-                p.getNombres(),
-                p.getApellidoPaterno(),
-                p.getApellidoMaterno(),
-                p.getFechaNacimiento(),
-                p.getSexo(), 
-                p.getDireccion(),
-                p.getTelefono(), 
-                p.getCorreo(), 
-                p.getSeguro().getNombreSeguro()
+                    p.getIdPaciente(),
+                    p.getDni(),
+                    p.getNombres(),
+                    p.getApellidoPaterno(),
+                    p.getApellidoMaterno(),
+                    p.getFechaNacimiento(),
+                    p.getSexo(),
+                    p.getDireccion(),
+                    p.getTelefono(),
+                    p.getCorreo(),
+                    p.getSeguro().getNombreSeguro()
             });
         }
     }
-    
+
     // AGREGAR PACIENTE
     private void agregarPaciente() {
         abrirFormulario(null);
     }
-    
 
     // EDITAR PACIENTE
     private void editarPaciente() {
@@ -174,11 +175,12 @@ public class PanelPacientes extends JPanel {
             }
         }
     }
-    
+
     // OBTENER PACIENTE SELECCIONADO
     private Paciente obtenerPacienteSeleccionado() {
         int fila = tabla.getSelectedRow();
-        if (fila == -1) return null;
+        if (fila == -1)
+            return null;
 
         int id = (int) tabla.getValueAt(fila, 0);
         return Paciente.obtenerPacientePorId(pacientes, id);
@@ -187,37 +189,38 @@ public class PanelPacientes extends JPanel {
     private void abrirFormulario(Paciente p) {
         FormularioPaciente formulario = new FormularioPaciente(SwingUtilities.getWindowAncestor(this), p);
         formulario.setVisible(true);
-        if (formulario.isGuardado()) cargarPacientes();
+        if (formulario.isGuardado())
+            cargarPacientes();
     }
-    
-	private void verReporte() {
-		try {
-			List<Paciente> pacientes = PacienteDAO.listar();
 
-			StringBuilder reporte = new StringBuilder();
-			reporte.append("REPORTE GENERAL DE PACIENTES\n");
-			reporte.append("========================================\n");
-			reporte.append("Total de pacientes: ").append(pacientes.size()).append("\n\n");
+    private void verReporte() {
+        try {
+            List<Paciente> pacientes = PacienteDAO.listar();
 
-			for (Paciente paciente : pacientes) {
-				Consultable consultable = paciente;
-				reporte.append(consultable.mostrarInformacion());
-				reporte.append("\n----------------------------------------\n\n");
-			}
+            StringBuilder reporte = new StringBuilder();
+            reporte.append("REPORTE GENERAL DE PACIENTES\n");
+            reporte.append("========================================\n");
+            reporte.append("Total de pacientes: ").append(pacientes.size()).append("\n\n");
 
-			JTextArea txtReporte = new JTextArea(reporte.toString());
-			txtReporte.setEditable(false);
-			txtReporte.setFont(new Font("Monospaced", Font.PLAIN, 13));
-			txtReporte.setMargin(new Insets(15, 15, 15, 15));
-			txtReporte.setCaretPosition(0);
+            for (Paciente paciente : pacientes) {
+                Consultable consultable = paciente;
+                reporte.append(consultable.mostrarInformacion());
+                reporte.append("\n----------------------------------------\n\n");
+            }
 
-			JScrollPane scroll = new JScrollPane(txtReporte);
-			scroll.setPreferredSize(new Dimension(600, 450));
+            JTextArea txtReporte = new JTextArea(reporte.toString());
+            txtReporte.setEditable(false);
+            txtReporte.setFont(new Font("Monospaced", Font.PLAIN, 13));
+            txtReporte.setMargin(new Insets(15, 15, 15, 15));
+            txtReporte.setCaretPosition(0);
 
-			Mensajes.reporte(this, scroll, "Reporte general de pacientes");
+            JScrollPane scroll = new JScrollPane(txtReporte);
+            scroll.setPreferredSize(new Dimension(600, 450));
 
-		} catch (Exception e) {
-			Mensajes.error(this, "Error al generar reporte: " + e.getMessage());
-		}
-	}
+            Mensajes.reporte(this, scroll, "Reporte general de pacientes");
+
+        } catch (Exception e) {
+            Mensajes.error(this, "Error al generar reporte: " + e.getMessage());
+        }
+    }
 }
