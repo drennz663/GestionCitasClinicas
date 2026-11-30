@@ -10,31 +10,70 @@ import modelo.Especialidad;
 
 public class EspecialidadDao {
 
-    public static List<Especialidad> listar() throws SQLException {
+	// LISTAR
+	public static List<Especialidad> listar() throws SQLException {
 
-        List<Especialidad> especialidades = new ArrayList<>();
+		List<Especialidad> lista = new ArrayList<>();
 
-        String sql = """
-            SELECT IdEspecialidad, Descripcion
-            FROM ESPECIALIDAD
-            ORDER BY Descripcion
-            """;
+		String sql = """
+				SELECT IdEspecialidad, Descripcion
+				FROM ESPECIALIDAD
+				ORDER BY Descripcion
+				""";
 
-        try (Connection cn = Conexion.conectar();
-                PreparedStatement ps = cn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+		try (Connection cn = Conexion.conectar();
+				PreparedStatement ps = cn.prepareStatement(sql);
+				ResultSet rs = ps.executeQuery()) {
 
-            while (rs.next()) {
+			while (rs.next()) {
+				Especialidad e = new Especialidad(rs.getString("Descripcion"));
+				e.setIdEspecialidad(rs.getInt("IdEspecialidad"));
+				lista.add(e);
+			}
+		}
 
-                Especialidad especialidad = new Especialidad(rs.getString("Descripcion"));
+		return lista;
+	}
 
-                especialidad.setIdEspecialidad(
-                        rs.getInt("IdEspecialidad"));
+	// REGISTRAR
+	public static boolean registrar(String descripcion) throws SQLException {
 
-                especialidades.add(especialidad);
-            }
-        }
+		String sql = "INSERT INTO ESPECIALIDAD (Descripcion) VALUES (?)";
 
-        return especialidades;
-    }
+		try (Connection cn = Conexion.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
+
+			ps.setString(1, descripcion.trim());
+			return ps.executeUpdate() > 0;
+		}
+	}
+
+	// MODIFICAR
+	public static boolean modificar(int id, String descripcion) throws SQLException {
+
+		String sql = """
+				UPDATE ESPECIALIDAD
+				SET Descripcion = ?
+				WHERE IdEspecialidad = ?
+				""";
+
+		try (Connection cn = Conexion.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
+
+			ps.setString(1, descripcion.trim());
+			ps.setInt(2, id);
+
+			return ps.executeUpdate() > 0;
+		}
+	}
+
+	// ELIMINAR
+	public static boolean eliminar(int id) throws SQLException {
+
+		String sql = "DELETE FROM ESPECIALIDAD WHERE IdEspecialidad = ?";
+
+		try (Connection cn = Conexion.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
+
+			ps.setInt(1, id);
+			return ps.executeUpdate() > 0;
+		}
+	}
 }

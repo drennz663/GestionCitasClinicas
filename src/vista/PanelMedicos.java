@@ -55,6 +55,7 @@ public class PanelMedicos extends JPanel {
         JButton btnEliminar = new JButton("Eliminar", Iconos.cargar("trash-2"));
         JButton btnActivar = new JButton("Activar", Iconos.cargar("check-circle"));
         JButton btnRecargar = new JButton(Iconos.cargar("refresh-cw"));
+        JButton btnEspecialidades = new JButton("Especialidades", Iconos.cargar("clipboard-list"));
 
         btnAgregar.setPreferredSize(new Dimension(110, 28));
         btnEditar.setPreferredSize(new Dimension(100, 28));
@@ -66,6 +67,7 @@ public class PanelMedicos extends JPanel {
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         botones.setOpaque(false);
 
+        botones.add(btnEspecialidades);
         botones.add(btnAgregar);
         botones.add(btnEditar);
         botones.add(btnEliminar);
@@ -116,7 +118,13 @@ public class PanelMedicos extends JPanel {
         btnEliminar.addActionListener(e -> eliminarMedico());
         btnRecargar.addActionListener(e -> cargarMedicos());
         btnActivar.addActionListener(e -> activarMedico());
+        btnEspecialidades.addActionListener(e -> {
+            FormularioEspecialidades formulario = new FormularioEspecialidades(
+                    SwingUtilities.getWindowAncestor(this));
 
+            formulario.setVisible(true);
+            cargarMedicos();
+        });
         // BUSQUEDA EN TIEMPO REAL
         txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
 
